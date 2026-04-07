@@ -1,4 +1,4 @@
-import { Users, Calendar, ClipboardCheck, BarChart2, UserCheck, UserX, GraduationCap, Dumbbell, Shield, HeartHandshake, ChevronDown, ChevronRight } from "lucide-react";
+import { Users, Calendar, ClipboardCheck, BarChart2, UserCheck, UserX, GraduationCap, ShieldCheck, ChevronDown, ChevronRight, Briefcase } from "lucide-react";
 import { useState } from "react";
 
 interface SidebarProps {
@@ -19,11 +19,10 @@ const navItems: NavItem[] = [
     icon: <Users size={16} />,
     children: [
       { label: "Em análise", path: "/contas/em-analise", icon: <UserCheck size={14} /> },
-      { label: "Bloqueados", path: "/contas/bloqueados", icon: <UserX size={14} /> },
       { label: "Alunos", path: "/contas/alunos", icon: <GraduationCap size={14} /> },
-      { label: "Professores", path: "/contas/professores", icon: <Dumbbell size={14} /> },
-      { label: "Instrutores", path: "/contas/instrutores", icon: <Shield size={14} /> },
-      { label: "Apoio", path: "/contas/apoio", icon: <HeartHandshake size={14} /> },
+      { label: "Staff", path: "/contas/staff", icon: <Briefcase size={14} /> },
+      { label: "Bloqueados", path: "/contas/bloqueados", icon: <UserX size={14} /> },
+      { label: "Segurança", path: "/contas/seguranca", icon: <ShieldCheck size={14} /> },
     ],
   },
   {
