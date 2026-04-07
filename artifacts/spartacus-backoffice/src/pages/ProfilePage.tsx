@@ -41,45 +41,59 @@ const MODAL_COLOR: Record<string, string> = {
   "Boxe":           "#EF4444",
 };
 
-// ── Belt visual card ─────────────────────────────────────────────────────────
-function BeltCard({ g }: { g: Graduacao }) {
-  const maxGrau = 4;
+// ── Belt ribbon — vertical bookmark-style tab ────────────────────────────────
+function BeltRibbon({ g }: { g: Graduacao }) {
   const grau = g.grau ?? 0;
-  // Determine if belt is dark (needs light text/dots)
-  const isDark = ["#1F2937", "#111827", "#374151"].includes(g.cor);
-  const isLight = ["#F9FAFB", "#FFFFFF", "#F5F5F5", "#E5E7EB"].includes(g.cor);
-  const textColor = isLight ? "#1F2937" : "#FFFFFF";
+  const isLight = /^#[EeFfDdCc]/.test(g.cor) || ["#F9FAFB","#FFFFFF","#F5F5F5","#E5E7EB","#E5C97E","#FCD34D"].includes(g.cor);
+  const stripeCol = isLight ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.75)";
+  const label = g.modalidade.replace(" Kids","").slice(0, 3).toUpperCase();
 
   return (
-    <div className="flex flex-col gap-2 group cursor-default" title={`${g.tipoLabel}: ${g.valor}${grau > 0 ? ` · ${grau}º grau` : ""}`}>
-      {/* Belt strip */}
-      <div className="relative rounded-lg overflow-hidden" style={{ height: 32, minWidth: 90 }}>
-        {/* Belt body */}
-        <div className="absolute inset-0 rounded-lg" style={{ background: g.cor, border: `1px solid rgba(255,255,255,0.15)` }} />
-        {/* White center stripe (gi fold) */}
-        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px opacity-20" style={{ background: textColor }} />
-        {/* Grau stripes at the right end */}
-        {grau > 0 && (
-          <div className="absolute right-2 top-1 bottom-1 flex gap-0.5">
-            {Array.from({ length: grau }).map((_, i) => (
-              <div key={i} className="w-1.5 h-full rounded-sm"
-                style={{ background: isLight ? "#1F2937" : "#FFFFFF", opacity: 0.8 }} />
-            ))}
-            {Array.from({ length: maxGrau - grau }).map((_, i) => (
-              <div key={i} className="w-1.5 h-full rounded-sm"
-                style={{ background: isLight ? "#1F2937" : "#FFFFFF", opacity: 0.15 }} />
-            ))}
-          </div>
-        )}
-      </div>
-      {/* Label */}
-      <div className="text-center">
-        <p className="text-xs font-bold text-foreground leading-tight">{g.valor}</p>
-        <p className="text-xs text-muted-foreground leading-tight">{g.modalidade.replace(" Kids", "")}</p>
-        {grau > 0 && (
-          <p className="text-xs font-semibold leading-tight" style={{ color: "#C6A34E" }}>{grau}º grau</p>
-        )}
-      </div>
+    <div
+      className="relative shrink-0 cursor-default select-none group"
+      style={{ width: 18, height: 80 }}
+      title={`${g.modalidade} · ${g.tipoLabel} ${g.valor}${grau > 0 ? ` · ${grau}º grau` : ""}`}
+    >
+      {/* Ribbon body — flat top (flush with card top), pointed bottom */}
+      <svg width="18" height="80" viewBox="0 0 18 80" className="absolute inset-0">
+        {/* Drop shadow */}
+        <filter id={`s-${g.modalidade}`}>
+          <feDropShadow dx="0" dy="2" stdDeviation="1.5" floodOpacity="0.4" />
+        </filter>
+        {/* Belt body: flat top, chevron-cut bottom */}
+        <path d="M0 0 L18 0 L18 72 L9 80 L0 72 Z" fill={g.cor} filter={`url(#s-${g.modalidade})`} />
+        {/* Subtle shine overlay */}
+        <path d="M0 0 L18 0 L18 40 L0 40 Z" fill="rgba(255,255,255,0.06)" />
+        {/* Center fold line */}
+        <line x1="0" y1="40" x2="18" y2="40" stroke={stripeCol} strokeWidth="0.7" opacity="0.3" />
+        {/* Grau tick marks near the pointed end */}
+        {grau > 0 && Array.from({ length: grau }).map((_, i) => (
+          <line
+            key={i}
+            x1="3" y1={62 + i * 4} x2="15" y2={62 + i * 4}
+            stroke={stripeCol} strokeWidth="1.5" strokeLinecap="round"
+          />
+        ))}
+      </svg>
+      {/* Modality initials — vertical text inside ribbon */}
+      <span
+        className="absolute font-black tracking-wide"
+        style={{
+          top: 8,
+          left: "50%",
+          fontSize: 7,
+          color: isLight ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.55)",
+          fontFamily: "Montserrat, sans-serif",
+          writingMode: "vertical-rl",
+          textOrientation: "mixed",
+          transform: "translateX(-50%) rotate(180deg)",
+          lineHeight: 1,
+          pointerEvents: "none",
+          userSelect: "none",
+        }}
+      >
+        {label}
+      </span>
     </div>
   );
 }
@@ -99,91 +113,94 @@ function ProfileHeader({ perfil, onNavigate }: { perfil: Perfil; onNavigate: (id
   const faixaIcon = perfil.faixaEtaria === "Infantil" ? <Baby size={12} /> : <User size={12} />;
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 mb-4">
-      <div className="flex items-start gap-6">
+    <div className="bg-card border border-border rounded-xl overflow-hidden mb-4">
+      {/* Top accent stripe from belt colors */}
+      {perfil.graduacoes && perfil.graduacoes.length > 0 && (
+        <div className="flex h-1">
+          {perfil.graduacoes.map(g => (
+            <div key={g.modalidade} className="flex-1" style={{ background: g.cor }} />
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-start gap-5 p-6">
         {/* Avatar */}
         <div className="relative shrink-0">
-          <div className="w-24 h-24 rounded-full flex items-center justify-center text-2xl font-bold"
+          <div className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold"
             style={{ background: "linear-gradient(135deg, #1e2028, #2a2d35)", color: "#C6A34E", border: "3px solid rgba(198,163,78,0.3)", fontFamily: "Montserrat, sans-serif" }}>
             {initials}
           </div>
         </div>
 
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <h1 className="text-xl font-bold tracking-wide text-foreground" style={{ fontFamily: "Montserrat, sans-serif" }}>
-            {perfil.nome.toUpperCase()}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{perfil.email}</p>
+        {/* Info + ribbons row */}
+        <div className="flex flex-1 min-w-0 gap-3 items-start">
+          {/* Text block */}
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl font-bold tracking-wide text-foreground leading-tight" style={{ fontFamily: "Montserrat, sans-serif" }}>
+              {perfil.nome.toUpperCase()}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">{perfil.email}</p>
 
-          {/* Quick facts row */}
-          <div className="flex items-center gap-2 mt-2 flex-wrap">
-            {/* Roles */}
-            {perfil.roles.map(r => (
-              <span key={r} className="text-xs px-2.5 py-1 rounded-full font-semibold"
-                style={{ background: "rgba(255,255,255,0.07)", color: "#aaa", border: "1px solid rgba(255,255,255,0.1)" }}>
-                {ROLE_LABEL[r]}
-              </span>
-            ))}
-            {/* Status */}
-            <span className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold"
-              style={{ background: statusConf.bg, color: statusConf.color, border: `1px solid ${statusConf.border}` }}>
-              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: statusConf.color }} />
-              {statusConf.label}
-            </span>
-          </div>
-
-          {/* Metadata chips row */}
-          <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-            {/* Age */}
-            <span className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium"
-              style={{ background: "rgba(255,255,255,0.04)", color: "#d1d5db", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <span className="opacity-60">🎂</span> {perfil.idade} anos
-            </span>
-            {/* Sexo */}
-            <span className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium"
-              style={{ background: "rgba(255,255,255,0.04)", color: "#d1d5db", border: "1px solid rgba(255,255,255,0.08)" }}>
-              {generoIcon} {perfil.sexo}
-            </span>
-            {/* Faixa etária */}
-            <span className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium"
-              style={{ background: "rgba(255,255,255,0.04)", color: "#d1d5db", border: "1px solid rgba(255,255,255,0.08)" }}>
-              {faixaIcon} {perfil.faixaEtaria}
-            </span>
-            {/* Modalidades */}
-            {perfil.modalidades.map(m => {
-              const c = MODAL_COLOR[m] || "#C6A34E";
-              return (
-                <span key={m} className="text-xs px-2.5 py-1 rounded-full font-semibold"
-                  style={{ background: `${c}18`, color: c, border: `1px solid ${c}33` }}>
-                  {m}
+            {/* Roles + status */}
+            <div className="flex items-center gap-2 mt-2 flex-wrap">
+              {perfil.roles.map(r => (
+                <span key={r} className="text-xs px-2.5 py-1 rounded-full font-semibold"
+                  style={{ background: "rgba(255,255,255,0.07)", color: "#aaa", border: "1px solid rgba(255,255,255,0.1)" }}>
+                  {ROLE_LABEL[r]}
                 </span>
-              );
-            })}
-          </div>
+              ))}
+              <span className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold"
+                style={{ background: statusConf.bg, color: statusConf.color, border: `1px solid ${statusConf.border}` }}>
+                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: statusConf.color }} />
+                {statusConf.label}
+              </span>
+            </div>
 
-          {/* Graduation belt rack */}
-          {perfil.graduacoes && perfil.graduacoes.length > 0 && (
-            <div className="mt-4">
-              <p className="text-xs font-bold uppercase tracking-widest mb-2.5" style={{ color: "#C6A34E" }}>Graduação</p>
-              <div className="flex items-start gap-4 flex-wrap">
-                {perfil.graduacoes.map(g => (
-                  <BeltCard key={g.modalidade} g={g} />
-                ))}
+            {/* Metadata chips */}
+            <div className="flex items-center gap-2 mt-2 flex-wrap">
+              <span className="flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full font-medium"
+                style={{ background: "rgba(255,255,255,0.04)", color: "#d1d5db", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <span className="opacity-60">🎂</span> {perfil.idade} anos
+              </span>
+              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium"
+                style={{ background: "rgba(255,255,255,0.04)", color: "#d1d5db", border: "1px solid rgba(255,255,255,0.08)" }}>
+                {generoIcon} {perfil.sexo}
+              </span>
+              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium"
+                style={{ background: "rgba(255,255,255,0.04)", color: "#d1d5db", border: "1px solid rgba(255,255,255,0.08)" }}>
+                {faixaIcon} {perfil.faixaEtaria}
+              </span>
+              {perfil.modalidades.map(m => {
+                const c = MODAL_COLOR[m] || "#C6A34E";
+                return (
+                  <span key={m} className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                    style={{ background: `${c}18`, color: c, border: `1px solid ${c}33` }}>
+                    {m}
+                  </span>
+                );
+              })}
+            </div>
+
+            {/* Progress bar */}
+            <div className="mt-3 max-w-xs">
+              <div className="flex justify-between text-xs mb-1">
+                <span className="text-muted-foreground">Completude do cadastro</span>
+                <span className="font-semibold" style={{ color: "#C6A34E" }}>{perfil.completudeCadastro}%</span>
+              </div>
+              <div className="h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
+                <div className="h-full rounded-full" style={{ width: `${perfil.completudeCadastro}%`, background: "linear-gradient(90deg, #C6A34E, #A07C28)" }} />
               </div>
             </div>
-          )}
-
-          {/* Progress bar */}
-          <div className="mt-4 max-w-xs">
-            <div className="flex justify-between text-xs mb-1">
-              <span className="text-muted-foreground">Completude do cadastro</span>
-              <span className="font-semibold" style={{ color: "#C6A34E" }}>{perfil.completudeCadastro}%</span>
-            </div>
-            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
-              <div className="h-full rounded-full transition-all" style={{ width: `${perfil.completudeCadastro}%`, background: "linear-gradient(90deg, #C6A34E, #A07C28)" }} />
-            </div>
           </div>
+
+          {/* Belt ribbons — vertical tabs between text and action buttons */}
+          {perfil.graduacoes && perfil.graduacoes.length > 0 && (
+            <div className="flex gap-1.5 shrink-0 self-stretch items-start pt-0">
+              {perfil.graduacoes.map(g => (
+                <BeltRibbon key={g.modalidade} g={g} />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Action buttons */}
