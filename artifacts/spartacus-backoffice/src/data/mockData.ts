@@ -72,6 +72,31 @@ export interface Anamnese {
   comentarios?: string;
 }
 
+export interface Graduacao {
+  modalidade: string;
+  tipoLabel: string;   // "Faixa" | "Corda" | "Prajiede" | "Kyu" | etc.
+  valor: string;       // nome da faixa/corda/prajiede
+  cor: string;         // hex color
+  grau?: number;       // 0-4, número de graus/listras
+  dataGraduacao?: string;
+  professor?: string;
+}
+
+export interface Turma {
+  id: string;
+  modalidade: string;
+  nome: string;
+  diasSemana: string[];
+  horario: string;
+  professor: string;
+  local?: string;
+  nivel?: string;
+  vagasTotais?: number;
+  vagasOcupadas?: number;
+  status: "ativo" | "inativo";
+  dataMatricula?: string;
+}
+
 export interface Perfil {
   id: string;
   nome: string;
@@ -111,6 +136,8 @@ export interface Perfil {
     referencia?: string;
   };
   anamnese?: Anamnese;
+  graduacoes?: Graduacao[];
+  turmas?: Turma[];
   frequencias?: Frequencia[];
   doacoes?: Doacao[];
   dependentes?: Dependente[];
@@ -154,6 +181,56 @@ export const PERFIS: Perfil[] = [
       uf: "SP",
       referencia: "Próximo ao MASP",
     },
+    graduacoes: [
+      {
+        modalidade: "Jiu-Jitsu Kids",
+        tipoLabel: "Faixa",
+        valor: "Cinza",
+        cor: "#9CA3AF",
+        grau: 2,
+        dataGraduacao: "10/11/2025",
+        professor: "Mestre João",
+      },
+      {
+        modalidade: "Capoeira",
+        tipoLabel: "Corda",
+        valor: "Crua",
+        cor: "#E5C97E",
+        grau: 0,
+        dataGraduacao: "15/03/2025",
+        professor: "Mestre Gato",
+      },
+    ],
+    turmas: [
+      {
+        id: "t1",
+        modalidade: "Jiu-Jitsu Kids",
+        nome: "Infantil A",
+        diasSemana: ["Seg", "Qua", "Sex"],
+        horario: "09:00 – 10:00",
+        professor: "Mestre João",
+        local: "Tatame Principal",
+        nivel: "Iniciante / Intermediário",
+        vagasTotais: 20,
+        vagasOcupadas: 17,
+        status: "ativo",
+        dataMatricula: "15/01/2026",
+      },
+      {
+        id: "t2",
+        modalidade: "Capoeira",
+        nome: "Kids",
+        diasSemana: ["Ter", "Qui"],
+        horario: "10:00 – 11:00",
+        professor: "Mestre Gato",
+        local: "Sala Multiuso",
+        nivel: "Todos os níveis",
+        vagasTotais: 15,
+        vagasOcupadas: 12,
+        status: "ativo",
+        dataMatricula: "20/02/2026",
+      },
+    ],
     anamnese: {
       status: "aprovada",
       dataPreenchimento: "20/01/2026",
