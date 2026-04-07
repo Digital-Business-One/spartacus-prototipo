@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Spartacus Backoffice"
+version = "1.0.0"
+id = "artifacts/spartacus-backoffice"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24225
+
+[services.development]
+run = "pnpm --filter @workspace/spartacus-backoffice run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spartacus-backoffice", "run", "build" ]
+publicDir = "artifacts/spartacus-backoffice/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24225"
+BASE_PATH = "/"
