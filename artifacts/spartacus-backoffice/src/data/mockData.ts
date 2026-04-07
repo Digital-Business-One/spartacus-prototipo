@@ -186,6 +186,20 @@ export const PERFIS: Perfil[] = [
       comentarios: "Aluno muito dedicado, sem histórico médico relevante.",
     },
     frequencias: [
+      // Março/2026
+      { id: "f_m01", data: "03/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
+      { id: "f_m02", data: "05/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
+      { id: "f_m03", data: "07/03/2026", hora: "10:00", modalidade: "Capoeira", turma: "Kids", professor: "Mestre Gato", status: "validado", validadoPor: "Mestre Gato" },
+      { id: "f_m04", data: "10/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
+      { id: "f_m05", data: "12/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "nao_confirmado" },
+      { id: "f_m06", data: "14/03/2026", hora: "10:00", modalidade: "Capoeira", turma: "Kids", professor: "Mestre Gato", status: "validado", validadoPor: "Mestre Gato" },
+      { id: "f_m07", data: "17/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
+      { id: "f_m08", data: "19/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "aguardando" },
+      { id: "f_m09", data: "21/03/2026", hora: "10:00", modalidade: "Capoeira", turma: "Kids", professor: "Mestre Gato", status: "validado", validadoPor: "Mestre Gato" },
+      { id: "f_m10", data: "24/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
+      { id: "f_m11", data: "26/03/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
+      { id: "f_m12", data: "28/03/2026", hora: "10:00", modalidade: "Capoeira", turma: "Kids", professor: "Mestre Gato", status: "nao_confirmado" },
+      // Abril/2026
       { id: "f1", data: "01/04/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
       { id: "f2", data: "03/04/2026", hora: "09:00", modalidade: "Jiu-Jitsu Kids", turma: "Infantil A", professor: "Mestre João", status: "validado", validadoPor: "João Silva" },
       { id: "f3", data: "05/04/2026", hora: "10:00", modalidade: "Capoeira", turma: "Kids", professor: "Mestre Gato", status: "validado", validadoPor: "Mestre Gato" },
