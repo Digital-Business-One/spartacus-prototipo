@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Edit2, CheckCircle, XCircle, ShieldOff, AlertTriangle, Users, Mars, Venus, Baby, User } from "lucide-react";
+import { ArrowLeft, Edit2, CheckCircle, ShieldOff, AlertTriangle, Mars, Venus, Baby, User } from "lucide-react";
 import { PERFIS, type Perfil, type Graduacao } from "../data/mockData";
 import DadosPessoaisTab from "./tabs/DadosPessoaisTab";
 import EnderecoTab from "./tabs/EnderecoTab";
@@ -210,13 +210,6 @@ function ProfileHeader({ perfil, onNavigate }: { perfil: Perfil; onNavigate: (id
               className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg font-semibold"
               style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.3)" }}>
               <ShieldOff size={14} /> Suspender
-            </button>
-          )}
-          {perfil.status !== "bloqueado" && (
-            <button onClick={() => setShowConfirm("rejeitar")}
-              className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg font-semibold"
-              style={{ background: "rgba(239,68,68,0.05)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.2)" }}>
-              <XCircle size={14} /> Rejeitar
             </button>
           )}
         </div>
