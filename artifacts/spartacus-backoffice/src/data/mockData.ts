@@ -210,11 +210,28 @@ export const PERFIS: Perfil[] = [
       { id: "d1", mesReferencia: "Março/2026", itemDoado: "1 kg de arroz, 1 kg de feijão", dataRegistro: "28/03/2026", status: "validado", validadoPor: "Ana Souza" },
     ],
     historico: [
-      { id: "h1", tipo: "criacao", data: "15/01/2026", hora: "09:30", operador: "Sistema", descricao: "Conta criada via e-mail e senha" },
-      { id: "h2", tipo: "aprovacao", data: "16/01/2026", hora: "10:15", operador: "Ana Souza", descricao: "Conta aprovada pelo operador" },
-      { id: "h3", tipo: "edicao", data: "20/01/2026", hora: "14:00", operador: "Ana Souza", descricao: "Anamnese preenchida", diff: [{ campo: "Anamnese", de: "Vazia", para: "Preenchida" }] },
-      { id: "h4", tipo: "presenca", data: "01/04/2026", hora: "09:05", operador: "João Silva", descricao: "Presença registrada em Jiu-Jitsu Kids" },
-      { id: "h5", tipo: "doacao", data: "28/03/2026", hora: "11:30", operador: "Ana Souza", descricao: "Doação registrada: 1 kg de arroz, 1 kg de feijão" },
+      // Janeiro/2026
+      { id: "h1",  tipo: "criacao",   data: "15/01/2026", hora: "09:30", operador: "Sistema",    descricao: "Conta criada via e-mail e senha" },
+      { id: "h2",  tipo: "aprovacao", data: "16/01/2026", hora: "10:15", operador: "Ana Souza",  descricao: "Conta aprovada pelo operador" },
+      { id: "h3",  tipo: "edicao",    data: "20/01/2026", hora: "14:00", operador: "Ana Souza",  descricao: "Anamnese preenchida", diff: [{ campo: "Anamnese", de: "Vazia", para: "Preenchida" }] },
+      { id: "h6",  tipo: "aprovacao", data: "22/01/2026", hora: "09:00", operador: "Dr. Carlos Mendes", descricao: "Anamnese aprovada pelo profissional de saúde" },
+      { id: "h7",  tipo: "edicao",    data: "28/01/2026", hora: "16:30", operador: "Ana Souza",  descricao: "Endereço atualizado", diff: [{ campo: "CEP", de: "01000-000", para: "01310-100" }] },
+      // Fevereiro/2026
+      { id: "h8",  tipo: "presenca",  data: "02/02/2026", hora: "09:05", operador: "Mestre João", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h9",  tipo: "presenca",  data: "09/02/2026", hora: "09:03", operador: "Mestre João", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h10", tipo: "presenca",  data: "14/02/2026", hora: "10:10", operador: "Mestre Gato", descricao: "Presença registrada em Capoeira" },
+      { id: "h11", tipo: "edicao",    data: "20/02/2026", hora: "11:00", operador: "Ana Souza",  descricao: "Modalidades atualizadas", diff: [{ campo: "Modalidades", de: "Jiu-Jitsu Kids", para: "Jiu-Jitsu Kids, Capoeira" }] },
+      // Março/2026
+      { id: "h12", tipo: "presenca",  data: "03/03/2026", hora: "09:02", operador: "Mestre João", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h13", tipo: "presenca",  data: "10/03/2026", hora: "09:00", operador: "Mestre João", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h14", tipo: "presenca",  data: "17/03/2026", hora: "09:05", operador: "Mestre João", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h5",  tipo: "doacao",    data: "28/03/2026", hora: "11:30", operador: "Ana Souza",  descricao: "Doação registrada: 1 kg de arroz, 1 kg de feijão" },
+      { id: "h15", tipo: "presenca",  data: "28/03/2026", hora: "10:02", operador: "Mestre Gato", descricao: "Presença registrada em Capoeira" },
+      // Abril/2026
+      { id: "h4",  tipo: "presenca",  data: "01/04/2026", hora: "09:05", operador: "João Silva", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h16", tipo: "presenca",  data: "03/04/2026", hora: "09:00", operador: "João Silva", descricao: "Presença registrada em Jiu-Jitsu Kids" },
+      { id: "h17", tipo: "presenca",  data: "05/04/2026", hora: "10:01", operador: "Mestre Gato", descricao: "Presença registrada em Capoeira" },
+      { id: "h18", tipo: "edicao",    data: "06/04/2026", hora: "14:20", operador: "Ana Souza",  descricao: "Dados pessoais atualizados", diff: [{ campo: "Telefone", de: "(11) 99999-0000", para: "(11) 98765-4321" }] },
     ],
   },
   {
