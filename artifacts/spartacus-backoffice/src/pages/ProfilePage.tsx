@@ -51,26 +51,26 @@ function BeltRibbon({ g }: { g: Graduacao }) {
   return (
     <div
       className="relative shrink-0 cursor-default select-none group"
-      style={{ width: 18, height: 80 }}
+      style={{ width: 18, height: 104 }}
       title={`${g.modalidade} · ${g.tipoLabel} ${g.valor}${grau > 0 ? ` · ${grau}º grau` : ""}`}
     >
       {/* Ribbon body — flat top (flush with card top), pointed bottom */}
-      <svg width="18" height="80" viewBox="0 0 18 80" className="absolute inset-0">
+      <svg width="18" height="104" viewBox="0 0 18 104" className="absolute inset-0">
         {/* Drop shadow */}
         <filter id={`s-${g.modalidade}`}>
           <feDropShadow dx="0" dy="2" stdDeviation="1.5" floodOpacity="0.4" />
         </filter>
         {/* Belt body: flat top, chevron-cut bottom */}
-        <path d="M0 0 L18 0 L18 72 L9 80 L0 72 Z" fill={g.cor} filter={`url(#s-${g.modalidade})`} />
+        <path d="M0 0 L18 0 L18 96 L9 104 L0 96 Z" fill={g.cor} filter={`url(#s-${g.modalidade})`} />
         {/* Subtle shine overlay */}
-        <path d="M0 0 L18 0 L18 40 L0 40 Z" fill="rgba(255,255,255,0.06)" />
+        <path d="M0 0 L18 0 L18 52 L0 52 Z" fill="rgba(255,255,255,0.06)" />
         {/* Center fold line */}
-        <line x1="0" y1="40" x2="18" y2="40" stroke={stripeCol} strokeWidth="0.7" opacity="0.3" />
+        <line x1="0" y1="52" x2="18" y2="52" stroke={stripeCol} strokeWidth="0.7" opacity="0.3" />
         {/* Grau tick marks near the pointed end */}
         {grau > 0 && Array.from({ length: grau }).map((_, i) => (
           <line
             key={i}
-            x1="3" y1={62 + i * 4} x2="15" y2={62 + i * 4}
+            x1="3" y1={80 + i * 4} x2="15" y2={80 + i * 4}
             stroke={stripeCol} strokeWidth="1.5" strokeLinecap="round"
           />
         ))}
@@ -79,7 +79,7 @@ function BeltRibbon({ g }: { g: Graduacao }) {
       <span
         className="absolute font-black tracking-wide"
         style={{
-          top: 8,
+          top: 28,
           left: "50%",
           fontSize: 7,
           color: isLight ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.55)",
@@ -184,9 +184,9 @@ function ProfileHeader({ perfil, onNavigate }: { perfil: Perfil; onNavigate: (id
             </div>
           </div>
 
-          {/* Belt ribbons — vertical tabs between text and action buttons */}
+          {/* Belt ribbons — anchored to the top card border */}
           {perfil.graduacoes && perfil.graduacoes.length > 0 && (
-            <div className="flex gap-1.5 shrink-0 self-stretch items-start pt-0">
+            <div className="flex gap-1.5 shrink-0 items-start" style={{ marginTop: -24 }}>
               {perfil.graduacoes.map(g => (
                 <BeltRibbon key={g.modalidade} g={g} />
               ))}
