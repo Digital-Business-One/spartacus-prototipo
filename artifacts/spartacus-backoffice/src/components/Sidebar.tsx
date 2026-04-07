@@ -1,0 +1,123 @@
+import { Users, Calendar, ClipboardCheck, BarChart2, UserCheck, UserX, GraduationCap, Dumbbell, Shield, HeartHandshake, ChevronDown, ChevronRight } from "lucide-react";
+import { useState } from "react";
+
+interface SidebarProps {
+  currentPath: string;
+  onNavigate: (path: string) => void;
+}
+
+interface NavItem {
+  label: string;
+  path?: string;
+  icon?: React.ReactNode;
+  children?: NavItem[];
+}
+
+const navItems: NavItem[] = [
+  {
+    label: "Contas",
+    icon: <Users size={16} />,
+    children: [
+      { label: "Em análise", path: "/contas/em-analise", icon: <UserCheck size={14} /> },
+      { label: "Bloqueados", path: "/contas/bloqueados", icon: <UserX size={14} /> },
+      { label: "Alunos", path: "/contas/alunos", icon: <GraduationCap size={14} /> },
+      { label: "Professores", path: "/contas/professores", icon: <Dumbbell size={14} /> },
+      { label: "Instrutores", path: "/contas/instrutores", icon: <Shield size={14} /> },
+      { label: "Apoio", path: "/contas/apoio", icon: <HeartHandshake size={14} /> },
+    ],
+  },
+  {
+    label: "Calendário",
+    path: "/calendario",
+    icon: <Calendar size={16} />,
+  },
+  {
+    label: "Avaliação",
+    path: "/avaliacao",
+    icon: <ClipboardCheck size={16} />,
+  },
+  {
+    label: "Relatórios",
+    path: "/relatorios",
+    icon: <BarChart2 size={16} />,
+  },
+];
+
+export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({
+    Contas: true,
+  });
+
+  const toggle = (label: string) => {
+    setExpanded(prev => ({ ...prev, [label]: !prev[label] }));
+  };
+
+  const isActive = (path?: string) => path && currentPath.startsWith(path);
+
+  return (
+    <aside className="w-[160px] min-w-[160px] h-screen flex flex-col border-r border-border" style={{ background: 'hsl(var(--sidebar))' }}>
+      {/* Logo */}
+      <div className="flex items-center gap-2 px-4 py-4 border-b border-border">
+        <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: '#C6A34E', color: '#0B0D12' }}>S</div>
+        <span className="font-bold text-sm tracking-wide text-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>SPARTACUS</span>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto scrollbar-thin py-3">
+        {navItems.map((item) => (
+          <div key={item.label}>
+            {item.children ? (
+              <>
+                <button
+                  onClick={() => toggle(item.label)}
+                  className="w-full flex items-center justify-between px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <span style={{ color: '#C6A34E' }}>{item.icon}</span>
+                    {item.label}
+                  </span>
+                  {expanded[item.label] ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                </button>
+                {expanded[item.label] && (
+                  <div className="pl-2">
+                    {item.children.map((child) => (
+                      <button
+                        key={child.label}
+                        onClick={() => child.path && onNavigate(child.path)}
+                        className={`w-full flex items-center gap-2 px-4 py-[6px] text-sm rounded-sm mx-1 transition-colors ${
+                          isActive(child.path)
+                            ? 'text-foreground font-medium bg-sidebar-accent'
+                            : 'text-sidebar-foreground hover:text-foreground hover:bg-sidebar-accent/50'
+                        }`}
+                        style={isActive(child.path) ? { color: '#C6A34E' } : {}}
+                      >
+                        <span className="opacity-60">{child.icon}</span>
+                        <span className="text-xs">{child.label}</span>
+                        {isActive(child.path) && (
+                          <div className="ml-auto w-1 h-4 rounded-full" style={{ background: '#C6A34E' }} />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <button
+                onClick={() => item.path && onNavigate(item.path)}
+                className={`w-full flex items-center gap-2 px-4 py-[7px] text-sm transition-colors ${
+                  isActive(item.path)
+                    ? 'text-foreground font-medium'
+                    : 'text-sidebar-foreground hover:text-foreground'
+                }`}
+                style={isActive(item.path) ? { color: '#C6A34E' } : {}}
+              >
+                <span style={{ color: isActive(item.path) ? '#C6A34E' : undefined }}>{item.icon}</span>
+                <span className="text-xs font-semibold uppercase tracking-wider">{item.label}</span>
+              </button>
+            )}
+          </div>
+        ))}
+      </nav>
+    </aside>
+  );
+}
