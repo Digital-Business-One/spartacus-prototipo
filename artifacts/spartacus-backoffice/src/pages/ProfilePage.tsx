@@ -114,15 +114,6 @@ function ProfileHeader({ perfil, onNavigate }: { perfil: Perfil; onNavigate: (id
 
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden mb-4">
-      {/* Top accent stripe from belt colors */}
-      {perfil.graduacoes && perfil.graduacoes.length > 0 && (
-        <div className="flex h-1">
-          {perfil.graduacoes.map(g => (
-            <div key={g.modalidade} className="flex-1" style={{ background: g.cor }} />
-          ))}
-        </div>
-      )}
-
       <div className="flex items-start gap-5 p-6">
         {/* Avatar */}
         <div className="relative shrink-0">
