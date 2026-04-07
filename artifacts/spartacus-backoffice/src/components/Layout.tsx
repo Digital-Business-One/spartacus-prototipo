@@ -5,9 +5,10 @@ interface LayoutProps {
   children: React.ReactNode;
   currentPath: string;
   onNavigate: (path: string) => void;
+  mainClassName?: string;
 }
 
-export default function Layout({ children, currentPath, onNavigate }: LayoutProps) {
+export default function Layout({ children, currentPath, onNavigate, mainClassName }: LayoutProps) {
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar currentPath={currentPath} onNavigate={onNavigate} />
@@ -21,7 +22,7 @@ export default function Layout({ children, currentPath, onNavigate }: LayoutProp
           </button>
         </header>
         {/* Main content */}
-        <main className="flex-1 overflow-y-auto scrollbar-thin">
+        <main className={mainClassName ?? "flex-1 overflow-y-auto scrollbar-thin"}>
           {children}
         </main>
       </div>

@@ -4,12 +4,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Layout from "./components/Layout";
 import AccountsPage from "./pages/AccountsPage";
 import ProfilePage from "./pages/ProfilePage";
+import SegurancaPage from "./pages/SegurancaPage";
 
 const queryClient = new QueryClient();
 
 type View =
   | { type: "accounts"; subPath: string }
-  | { type: "profile"; id: string };
+  | { type: "profile"; id: string }
+  | { type: "seguranca" };
 
 function App() {
   const [view, setView] = useState<View>({ type: "accounts", subPath: "em-analise" });
@@ -17,8 +19,12 @@ function App() {
 
   const navigate = (path: string) => {
     setCurrentPath(path);
-    const sub = path.replace("/contas/", "");
-    setView({ type: "accounts", subPath: sub });
+    if (path === "/contas/seguranca") {
+      setView({ type: "seguranca" });
+    } else {
+      const sub = path.replace("/contas/", "");
+      setView({ type: "accounts", subPath: sub });
+    }
   };
 
   const viewProfile = (id: string) => {
@@ -30,14 +36,17 @@ function App() {
     setCurrentPath("/contas/em-analise");
   };
 
-  const handleNavigate = (id: string) => {
-    setView({ type: "profile", id });
-  };
+  // Segurança uses overflow-hidden so column navigator fills the screen
+  const isSeguranca = view.type === "seguranca";
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Layout currentPath={currentPath} onNavigate={navigate}>
+        <Layout
+          currentPath={currentPath}
+          onNavigate={navigate}
+          mainClassName={isSeguranca ? "flex-1 overflow-hidden flex flex-col" : "flex-1 overflow-y-auto scrollbar-thin"}
+        >
           {view.type === "accounts" && (
             <AccountsPage
               onViewProfile={viewProfile}
@@ -48,8 +57,11 @@ function App() {
             <ProfilePage
               profileId={view.id}
               onBack={goBack}
-              onNavigate={handleNavigate}
+              onNavigate={viewProfile}
             />
+          )}
+          {view.type === "seguranca" && (
+            <SegurancaPage />
           )}
         </Layout>
       </TooltipProvider>

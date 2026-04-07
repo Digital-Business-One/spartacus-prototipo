@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ArrowUpDown, MoreVertical, ChevronDown, ShieldCheck, Link, UserPlus } from "lucide-react";
+import { Search, ArrowUpDown, MoreVertical, ChevronDown } from "lucide-react";
 import { CONTAS_EM_ANALISE, PERFIS } from "../data/mockData";
 
 interface AccountsPageProps {
@@ -51,14 +51,12 @@ export default function AccountsPage({ onViewProfile, subPath }: AccountsPagePro
     subPath === "alunos" ? "ALUNOS" :
     subPath === "staff" ? "STAFF" :
     subPath === "bloqueados" ? "BLOQUEADOS" :
-    subPath === "seguranca" ? "SEGURANÇA" :
     "CONTAS";
 
   const subtitle = subPath === "em-analise" ? "Contas em processamento" :
     subPath === "alunos" ? "Listagem de alunos" :
     subPath === "staff" ? "Professores, instrutores, assistentes e owners" :
     subPath === "bloqueados" ? "Contas banidas do sistema" :
-    subPath === "seguranca" ? "Vínculo de perfis nas contas" :
     "Listagem de contas";
 
   const data = subPath === "em-analise" ? CONTAS_EM_ANALISE :
@@ -66,60 +64,6 @@ export default function AccountsPage({ onViewProfile, subPath }: AccountsPagePro
     subPath === "staff" ? PERFIS.filter(p => p.roles.some(r => ["professor","instrutor"].includes(r))) :
     subPath === "bloqueados" ? PERFIS.filter(p => p.status === "bloqueado") :
     CONTAS_EM_ANALISE;
-
-  if (subPath === "seguranca") {
-    return (
-      <div className="p-8 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold tracking-wide text-foreground" style={{ fontFamily: "Montserrat, sans-serif" }}>SEGURANÇA</h1>
-          <p className="text-sm text-muted-foreground mt-1">Vínculo de perfis nas contas diversas</p>
-        </div>
-        {/* Info card */}
-        <div className="rounded-xl p-5 mb-6 border" style={{ background: "rgba(198,163,78,0.06)", borderColor: "rgba(198,163,78,0.2)" }}>
-          <div className="flex items-start gap-3">
-            <ShieldCheck size={20} style={{ color: "#C6A34E" }} className="shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Sobre o módulo de Segurança</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Este módulo permite vincular múltiplos perfis a uma mesma conta — por exemplo, um usuário que é ao mesmo tempo aluno e assistente. Os vínculos controlam as permissões de acesso ao aplicativo e ao backoffice.
-              </p>
-            </div>
-          </div>
-        </div>
-        {/* Mock linked profiles */}
-        <div className="bg-card border border-border rounded-xl p-5 mb-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: "#C6A34E" }}>Vínculos ativos</h3>
-            <button className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg font-semibold" style={{ background: "#C6A34E", color: "#0B0D12" }}>
-              <UserPlus size={13} /> Novo vínculo
-            </button>
-          </div>
-          {PERFIS.map(p => (
-            <div key={p.id} className="flex items-center gap-4 py-3 border-b border-border last:border-0">
-              <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
-                style={{ background: "linear-gradient(135deg, #2a2d35, #1e2028)", color: "#C6A34E", border: "1.5px solid rgba(198,163,78,0.25)", fontFamily: "Montserrat, sans-serif" }}>
-                {p.nome.split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase()}
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">{p.nome}</p>
-                <p className="text-xs text-muted-foreground">{p.email}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                {p.roles.map(r => (
-                  <span key={r} className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "rgba(198,163,78,0.1)", color: "#C6A34E" }}>
-                    {ROLE_LABEL[r]}
-                  </span>
-                ))}
-              </div>
-              <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-border hover:bg-secondary transition-colors text-muted-foreground">
-                <Link size={12} /> Gerenciar
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="p-8">
