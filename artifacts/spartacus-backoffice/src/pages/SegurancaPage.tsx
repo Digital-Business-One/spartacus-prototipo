@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import {
   ChevronRight, Users, ShieldCheck, Plus, Search, Check,
-  Info, MoreVertical, X, MapPin, Mail, Calendar, User,
-  Cake, Phone, Trash2
+  Info, MoreVertical, X, MapPin, Mail, User,
+  Cake, Phone, Trash2, UserPlus
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -304,11 +304,12 @@ function Col1({ selected, onSelect }: { selected: Role | null; onSelect: (r: Rol
 
 // ── Column 2: role detail ─────────────────────────────────────────────────────
 function Col2({
-  role, usersOpen, onToggleUsers
+  role, usersOpen, onToggleUsers, onAssign
 }: {
   role: Role;
   usersOpen: boolean;
   onToggleUsers: () => void;
+  onAssign: () => void;
 }) {
   const acesso = ACESSO_LABEL[role.acesso];
   const count = (ROLE_USER_IDS[role.id] || []).length;
@@ -385,8 +386,7 @@ function Col2({
           </button>
 
           {/* Atribuir button below submenu */}
-          <button className="w-full flex items-center justify-center gap-1.5 mt-1 py-2 rounded-xl text-xs font-semibold border border-dashed border-border text-muted-foreground hover:border-current hover:text-foreground transition-colors"
-            style={{ "--hover-color": role.iconColor } as React.CSSProperties}
+          <button onClick={onAssign} className="w-full flex items-center justify-center gap-1.5 mt-1 py-2 rounded-xl text-xs font-semibold border border-dashed border-border text-muted-foreground transition-colors"
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = `${role.iconColor}55`; (e.currentTarget as HTMLButtonElement).style.color = role.iconColor; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = ""; (e.currentTarget as HTMLButtonElement).style.color = ""; }}>
             <Plus size={11} /> Atribuir usuário
@@ -397,13 +397,230 @@ function Col2({
   );
 }
 
+// ── Highlight matching text ───────────────────────────────────────────────────
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query.trim()) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="rounded px-0.5" style={{ background: "rgba(198,163,78,0.35)", color: "#C6A34E", fontWeight: 700 }}>
+        {text.slice(idx, idx + query.length)}
+      </mark>
+      {text.slice(idx + query.length)}
+    </>
+  );
+}
+
+// ── Assign Modal ──────────────────────────────────────────────────────────────
+function AssignModal({
+  role, open, onClose
+}: {
+  role: Role;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [added, setAdded] = useState<Set<string>>(new Set());
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Focus input when opened
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setAdded(new Set());
+      setTimeout(() => inputRef.current?.focus(), 60);
+    }
+  }, [open]);
+
+  // Close on Escape
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+
+  const q = query.trim().toLowerCase();
+  const results = Object.values(ALL_USERS).filter(u =>
+    !q || u.nome.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+  );
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(6px)" }}
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+
+      {/* Modal "bolão" */}
+      <div
+        className="relative flex flex-col w-full mx-4"
+        style={{
+          maxWidth: 460,
+          background: "#13151d",
+          border: "1px solid rgba(255,255,255,0.07)",
+          borderRadius: 28,
+          boxShadow: "0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(198,163,78,0.08)",
+          overflow: "hidden",
+        }}>
+
+        {/* ── Search header ── */}
+        <div className="px-5 pt-5 pb-4">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+                style={{ background: `${role.iconColor}20` }}>
+                <UserPlus size={15} style={{ color: role.iconColor }} />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground" style={{ fontFamily: "Montserrat, sans-serif" }}>
+                  Atribuir usuário
+                </p>
+                <p className="text-xs text-muted-foreground">Perfil: <span style={{ color: role.iconColor }}>{role.label}</span></p>
+              </div>
+            </div>
+            <button onClick={onClose}
+              className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-secondary/60"
+              style={{ color: "rgba(255,255,255,0.4)" }}>
+              <X size={14} />
+            </button>
+          </div>
+
+          {/* Search input */}
+          <div className="relative">
+            <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2"
+              style={{ color: q ? role.iconColor : "rgba(255,255,255,0.25)" }} />
+            <input
+              ref={inputRef}
+              type="text"
+              placeholder="Buscar por nome ou e-mail..."
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              className="w-full pl-11 pr-10 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-all"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: `1.5px solid ${q ? `${role.iconColor}55` : "rgba(255,255,255,0.07)"}`,
+                borderRadius: 16,
+                caretColor: role.iconColor,
+              }}
+            />
+            {query && (
+              <button onClick={() => setQuery("")}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center transition-colors"
+                style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.5)" }}>
+                <X size={10} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div style={{ height: 1, background: "rgba(255,255,255,0.05)" }} />
+
+        {/* ── Results list ── */}
+        <div className="overflow-y-auto px-3 py-3" style={{ maxHeight: 340 }}>
+          {results.length === 0 ? (
+            <div className="py-10 text-center">
+              <Users size={28} className="mx-auto mb-2 opacity-20 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">Nenhum usuário encontrado</p>
+              <p className="text-xs text-muted-foreground mt-0.5 opacity-70">Tente outro nome ou e-mail</p>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {results.map(u => {
+                const isAdded = added.has(u.id);
+                return (
+                  <div
+                    key={u.id}
+                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-2xl cursor-pointer transition-all group"
+                    style={{
+                      background: isAdded ? `${role.iconColor}12` : "transparent",
+                      border: isAdded ? `1px solid ${role.iconColor}30` : "1px solid transparent",
+                    }}
+                    onMouseEnter={e => { if (!isAdded) (e.currentTarget as HTMLDivElement).style.background = "rgba(255,255,255,0.04)"; }}
+                    onMouseLeave={e => { if (!isAdded) (e.currentTarget as HTMLDivElement).style.background = "transparent"; }}
+                    onClick={() => setAdded(prev => {
+                      const next = new Set(prev);
+                      isAdded ? next.delete(u.id) : next.add(u.id);
+                      return next;
+                    })}
+                  >
+                    {/* Avatar */}
+                    <Av initials={u.avatar} color={isAdded ? role.iconColor : "rgba(255,255,255,0.35)"} size={42} />
+
+                    {/* Info */}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">
+                        <Highlight text={u.nome} query={query} />
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate mt-0.5">
+                        <Highlight text={u.email} query={query} />
+                      </p>
+                      {u.idade !== undefined && (
+                        <p className="text-xs mt-1 font-medium"
+                          style={{ color: "rgba(255,255,255,0.3)" }}>
+                          {u.idade} anos
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Add / Added indicator */}
+                    <div
+                      className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all"
+                      style={isAdded
+                        ? { background: `${role.iconColor}25`, border: `1.5px solid ${role.iconColor}60` }
+                        : { background: "rgba(255,255,255,0.05)", border: "1.5px solid rgba(255,255,255,0.1)" }}>
+                      {isAdded
+                        ? <Check size={13} style={{ color: role.iconColor }} />
+                        : <Plus size={13} style={{ color: "rgba(255,255,255,0.35)" }} />}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ── Footer ── */}
+        <div style={{ height: 1, background: "rgba(255,255,255,0.05)" }} />
+        <div className="px-5 py-4 flex items-center justify-between">
+          <p className="text-xs text-muted-foreground">
+            {added.size > 0
+              ? <><span className="font-semibold" style={{ color: role.iconColor }}>{added.size}</span> selecionado{added.size > 1 ? "s" : ""}</>
+              : "Clique em um usuário para selecioná-lo"}
+          </p>
+          <div className="flex gap-2">
+            <button onClick={onClose}
+              className="px-4 py-2 rounded-xl text-xs font-semibold border border-border hover:bg-secondary/50 transition-colors text-muted-foreground">
+              Cancelar
+            </button>
+            <button
+              disabled={added.size === 0}
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl text-xs font-bold transition-all"
+              style={added.size > 0
+                ? { background: role.iconColor, color: "#0B0D12", cursor: "pointer" }
+                : { background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.25)", cursor: "not-allowed" }}>
+              Atribuir{added.size > 0 ? ` (${added.size})` : ""}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Column 3: user list ───────────────────────────────────────────────────────
 function Col3({
-  role, selectedUserId, onSelectUser
+  role, selectedUserId, onSelectUser, onAssign
 }: {
   role: Role;
   selectedUserId: string | null;
   onSelectUser: (u: RoleUser | null) => void;
+  onAssign: () => void;
 }) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const ids = ROLE_USER_IDS[role.id] || [];
@@ -426,7 +643,7 @@ function Col3({
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#C6A34E" }}>Usuários</p>
           <p className="text-xs text-muted-foreground mt-0.5">{role.label} · {users.length} {users.length === 1 ? "membro" : "membros"}</p>
         </div>
-        <button className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+        <button onClick={onAssign} className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-opacity hover:opacity-80"
           style={{ background: `${role.iconColor}18`, color: role.iconColor }}>
           <Plus size={11} /> Atribuir
         </button>
@@ -574,6 +791,8 @@ export default function SegurancaPage() {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [usersOpen, setUsersOpen]       = useState(false);
   const [selectedUser, setSelectedUser] = useState<RoleUser | null>(null);
+  const [assignOpen, setAssignOpen]     = useState(false);
+  const handleAssign = useCallback(() => setAssignOpen(true), []);
 
   const COL2_W = 320;
 
@@ -667,6 +886,7 @@ export default function SegurancaPage() {
                 role={selectedRole}
                 usersOpen={usersOpen}
                 onToggleUsers={handleToggleUsers}
+                onAssign={handleAssign}
               />
             )}
 
@@ -676,6 +896,7 @@ export default function SegurancaPage() {
                 role={selectedRole}
                 selectedUserId={selectedUser?.id ?? null}
                 onSelectUser={setSelectedUser}
+                onAssign={handleAssign}
               />
             )}
 
@@ -695,6 +916,15 @@ export default function SegurancaPage() {
           )}
         </div>
       </div>
+
+      {/* Assign modal — rendered at root so it covers everything */}
+      {selectedRole && (
+        <AssignModal
+          role={selectedRole}
+          open={assignOpen}
+          onClose={() => setAssignOpen(false)}
+        />
+      )}
     </div>
   );
 }
