@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   ChevronRight, Users, ShieldCheck, Plus, Search, Check,
-  Info, X, MapPin, Mail, User,
-  Cake, Phone, UserPlus
+  Info, X, MapPin, Mail, User, Cake, Phone, UserPlus,
+  GraduationCap, Award, Target, Wrench, Heart,
+  Building2, Crown, Megaphone, UserCheck, Eye
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -31,6 +32,10 @@ interface RoleUser {
   endereco?: string;
 }
 
+// ── Shared icon style (menu-like: muted, no color) ───────────────────────────
+const IC = { color: "rgba(255,255,255,0.46)", strokeWidth: 1.6 };
+const IB = "rgba(255,255,255,0.05)"; // neutral icon background
+
 // ── Role definitions ─────────────────────────────────────────────────────────
 const ROLES: Role[] = [
   {
@@ -38,8 +43,8 @@ const ROLES: Role[] = [
     label: "Aluno",
     subtitle: "Praticante de artes marciais",
     description: "Praticante ativo no projeto. Tem acesso ao aplicativo para visualizar sua frequência, anamnese, eventos e comunicados da escola.",
-    icon: <span className="text-3xl select-none">🥋</span>,
-    iconBg: "rgba(59,130,246,0.12)",
+    icon: <GraduationCap size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#3b82f6",
     acesso: "app",
     caps: [
@@ -55,8 +60,8 @@ const ROLES: Role[] = [
     label: "Responsável",
     subtitle: "Responsável por aluno menor de idade",
     description: "Pai, mãe ou responsável legal por um aluno menor de idade. Acessa os dados do dependente e autoriza cadastros e anamneses.",
-    icon: <span className="text-3xl select-none">👨‍👧</span>,
-    iconBg: "rgba(34,197,94,0.12)",
+    icon: <UserCheck size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#22c55e",
     acesso: "app",
     caps: [
@@ -71,8 +76,8 @@ const ROLES: Role[] = [
     label: "Professor",
     subtitle: "Acesso completo às turmas e alunos",
     description: "Professor titular da escola. Registra presenças, acompanha evolução dos alunos e tem acesso ao backoffice de turmas.",
-    icon: <span className="text-3xl select-none">🥇</span>,
-    iconBg: "rgba(198,163,78,0.12)",
+    icon: <Award size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#C6A34E",
     acesso: "ambos",
     caps: [
@@ -88,8 +93,8 @@ const ROLES: Role[] = [
     label: "Instrutor",
     subtitle: "Instrutor auxiliar com acesso reduzido",
     description: "Instrutor auxiliar que apoia o professor titular. Pode registrar presenças e visualizar dados dos alunos, mas sem permissões de edição.",
-    icon: <span className="text-3xl select-none">🎯</span>,
-    iconBg: "rgba(251,146,60,0.12)",
+    icon: <Target size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#fb923c",
     acesso: "restrito",
     caps: [
@@ -103,8 +108,8 @@ const ROLES: Role[] = [
     label: "Assistente",
     subtitle: "Operador com acesso total ao sistema",
     description: "Perfil de operação plena. Faz tudo o que o Professor e o Controlador fazem: valida frequências e doações, configura turmas, modalidades, agenda e campeonatos, aprova matrículas e revisa cadastros. Tem acesso irrestrito ao aplicativo e ao backoffice.",
-    icon: <span className="text-3xl select-none">🛠️</span>,
-    iconBg: "rgba(167,139,250,0.12)",
+    icon: <Wrench size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#a78bfa",
     acesso: "ambos",
     badge: "FULL",
@@ -122,8 +127,8 @@ const ROLES: Role[] = [
     label: "Apoiador",
     subtitle: "Apoiador da comunidade (pessoa física)",
     description: "Membro da comunidade que apoia o projeto com doações ou tempo voluntário. Não pratica, mas contribui com a missão da escola.",
-    icon: <span className="text-3xl select-none">❤️</span>,
-    iconBg: "rgba(239,68,68,0.12)",
+    icon: <Heart size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#ef4444",
     acesso: "app",
     caps: [
@@ -137,8 +142,8 @@ const ROLES: Role[] = [
     label: "Patrocinador",
     subtitle: "Patrocinador do projeto (PF ou PJ)",
     description: "Pessoa física ou jurídica que patrocina financeiramente o projeto. Pode ser um comércio parceiro, empresa ou investidor.",
-    icon: <span className="text-3xl select-none">🏢</span>,
-    iconBg: "rgba(168,85,247,0.12)",
+    icon: <Building2 size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#a855f7",
     acesso: "app",
     caps: [
@@ -152,8 +157,8 @@ const ROLES: Role[] = [
     label: "Controlador",
     subtitle: "Diretor · Proprietário · Responsável máximo",
     description: "O Controlador é o titular do projeto — diretor, dono ou proprietário da escola. Tem acesso irrestrito ao backoffice e é o responsável legal pelo tratamento de dados dos membros (conforme a LGPD).",
-    icon: <span className="text-3xl select-none">👑</span>,
-    iconBg: "rgba(198,163,78,0.15)",
+    icon: <Crown size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#C6A34E",
     acesso: "ambos",
     badge: "ADMIN",
@@ -173,8 +178,8 @@ const ROLES: Role[] = [
     label: "Mestre",
     subtitle: "Visualização de indicadores e relatórios",
     description: "Perfil de observação estratégica. Tem acesso somente leitura a KPIs, índices, indicadores, turmas, calendário e cadastro de alunos. Ideal para mestres, diretores técnicos ou auditores que precisam acompanhar sem interferir.",
-    icon: <span className="text-3xl select-none">🧘</span>,
-    iconBg: "rgba(6,182,212,0.12)",
+    icon: <span style={{ fontSize: 19, lineHeight: 1, filter: "grayscale(100%) brightness(0.72)", display: "inline-block" }}>🧘‍♂️</span>,
+    iconBg: IB,
     iconColor: "#06b6d4",
     acesso: "leitura",
     badge: "READ",
@@ -191,8 +196,8 @@ const ROLES: Role[] = [
     label: "Social",
     subtitle: "Criador de conteúdo e gestor de eventos",
     description: "Perfil voltado para quem gerencia a comunicação e o calendário público da escola. Pode publicar notícias, criar eventos, campeonatos e comunicados no aplicativo, sem acesso a dados sensíveis dos alunos.",
-    icon: <span className="text-3xl select-none">📣</span>,
-    iconBg: "rgba(6,182,212,0.12)",
+    icon: <Megaphone size={20} style={IC} />,
+    iconBg: IB,
     iconColor: "#06b6d4",
     acesso: "backoffice",
     caps: [
