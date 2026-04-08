@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   ChevronRight, Users, ShieldCheck, Plus, Search, Check,
-  Info, MoreVertical, X, MapPin, Mail, User,
-  Cake, Phone, Trash2, UserPlus
+  Info, X, MapPin, Mail, User,
+  Cake, Phone, UserPlus
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -622,19 +622,9 @@ function Col3({
   onSelectUser: (u: RoleUser | null) => void;
   onAssign: () => void;
 }) {
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const ids = ROLE_USER_IDS[role.id] || [];
   const users = ids.map(id => ALL_USERS[id]).filter(Boolean);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close menu on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpenMenu(null);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
 
   return (
     <div className="flex flex-col h-full border-r border-border" style={{ width: 280, minWidth: 280 }}>
@@ -659,49 +649,64 @@ function Col3({
           <div className="space-y-1">
             {users.map(u => {
               const active = selectedUserId === u.id;
-              return (
-                <div key={u.id} className="relative group">
-                  <button
-                    onClick={() => onSelectUser(active ? null : u)}
-                    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-all"
-                    style={active
-                      ? { background: `${role.iconColor}12`, border: `1px solid ${role.iconColor}33` }
-                      : { border: "1px solid transparent", background: "transparent" }}
-                    onMouseEnter={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.04)"; }}
-                    onMouseLeave={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}>
-                    <Av initials={u.avatar} color={role.iconColor} size={36} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground truncate">{u.nome}</p>
-                      <p className="text-xs text-muted-foreground truncate">{u.email}</p>
-                    </div>
-                    {/* Spacer for ⋮ button */}
-                    <div style={{ width: 28 }} />
-                  </button>
+              const confirming = confirmRemove === u.id;
 
-                  {/* ⋮ menu trigger — absolutely positioned over card */}
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2" ref={openMenu === u.id ? menuRef : undefined}>
+              return (
+                <div key={u.id} className="rounded-xl overflow-hidden transition-all"
+                  style={confirming
+                    ? { background: "rgba(239,68,68,0.07)", border: "1px solid rgba(239,68,68,0.25)" }
+                    : active
+                    ? { background: `${role.iconColor}12`, border: `1px solid ${role.iconColor}33` }
+                    : { border: "1px solid transparent" }}>
+
+                  {/* Main card row */}
+                  <div className="flex items-center gap-3 px-3 py-3 group">
                     <button
-                      onClick={e => { e.stopPropagation(); setOpenMenu(openMenu === u.id ? null : u.id); }}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
-                      style={openMenu === u.id
-                        ? { background: "rgba(239,68,68,0.12)", color: "#ef4444", opacity: 1 }
-                        : { background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.4)" }}>
-                      <MoreVertical size={13} />
+                      onClick={() => { if (!confirming) onSelectUser(active ? null : u); }}
+                      className="flex items-center gap-3 flex-1 min-w-0 text-left">
+                      <Av initials={u.avatar} color={confirming ? "#ef4444" : role.iconColor} size={36} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate"
+                          style={confirming ? { color: "#ef4444" } : {}}>
+                          {u.nome}
+                        </p>
+                        <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+                      </div>
                     </button>
 
-                    {/* Dropdown */}
-                    {openMenu === u.id && (
-                      <div className="absolute right-0 top-8 z-50 rounded-xl border border-border py-1 shadow-2xl"
-                        style={{ background: "#1a1c24", minWidth: 180 }}>
-                        <button
-                          onClick={e => { e.stopPropagation(); setOpenMenu(null); }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-left hover:bg-secondary/50 transition-colors"
-                          style={{ color: "#ef4444" }}>
-                          <Trash2 size={13} /> Remover do perfil
-                        </button>
-                      </div>
+                    {/* × remove button */}
+                    {!confirming && (
+                      <button
+                        onClick={e => { e.stopPropagation(); setConfirmRemove(u.id); }}
+                        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all opacity-0 group-hover:opacity-100"
+                        style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444" }}
+                        title="Remover do perfil">
+                        <X size={13} />
+                      </button>
                     )}
                   </div>
+
+                  {/* Inline confirmation row */}
+                  {confirming && (
+                    <div className="flex items-center justify-between px-3 pb-3 gap-2">
+                      <p className="text-xs text-muted-foreground leading-snug flex-1">
+                        Remover do perfil <span className="font-semibold" style={{ color: "#ef4444" }}>{role.label}</span>?
+                      </p>
+                      <div className="flex gap-1.5 shrink-0">
+                        <button
+                          onClick={() => setConfirmRemove(null)}
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-border hover:bg-secondary/50 transition-colors text-muted-foreground">
+                          Cancelar
+                        </button>
+                        <button
+                          onClick={() => setConfirmRemove(null)}
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors"
+                          style={{ background: "#ef4444", color: "#fff" }}>
+                          Remover
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -827,10 +832,6 @@ export default function SegurancaPage() {
               Gerencie perfis, permissões e vínculos de acesso dos usuários do projeto
             </p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
-            style={{ background: "#C6A34E", color: "#0B0D12" }}>
-            <Plus size={14} /> Novo perfil
-          </button>
         </div>
 
         {/* Breadcrumb */}
