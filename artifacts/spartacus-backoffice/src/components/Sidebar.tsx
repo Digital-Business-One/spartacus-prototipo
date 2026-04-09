@@ -1,4 +1,9 @@
-import { Users, Calendar, ClipboardCheck, BarChart2, UserCheck, UserX, GraduationCap, ShieldCheck, ChevronDown, ChevronRight, Briefcase } from "lucide-react";
+import {
+  Users, Calendar, ClipboardCheck, BarChart2,
+  UserCheck, UserX, GraduationCap, ShieldCheck,
+  ChevronDown, ChevronRight, Briefcase,
+  LayoutDashboard, CalendarCheck2, ListTodo,
+} from "lucide-react";
 import { useState } from "react";
 
 interface SidebarProps {
@@ -15,14 +20,22 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
+    label: "Dashboards",
+    icon: <LayoutDashboard size={16} />,
+    children: [
+      { label: "Frequência", path: "/dashboards/frequencia", icon: <CalendarCheck2 size={14} /> },
+      { label: "Tarefas",    path: "/dashboards/tarefas",    icon: <ListTodo size={14} /> },
+    ],
+  },
+  {
     label: "Contas",
     icon: <Users size={16} />,
     children: [
       { label: "Em análise", path: "/contas/em-analise", icon: <UserCheck size={14} /> },
-      { label: "Alunos", path: "/contas/alunos", icon: <GraduationCap size={14} /> },
-      { label: "Staff", path: "/contas/staff", icon: <Briefcase size={14} /> },
+      { label: "Alunos",     path: "/contas/alunos",     icon: <GraduationCap size={14} /> },
+      { label: "Staff",      path: "/contas/staff",      icon: <Briefcase size={14} /> },
       { label: "Bloqueados", path: "/contas/bloqueados", icon: <UserX size={14} /> },
-      { label: "Segurança", path: "/contas/seguranca", icon: <ShieldCheck size={14} /> },
+      { label: "Segurança",  path: "/contas/seguranca",  icon: <ShieldCheck size={14} /> },
     ],
   },
   {
@@ -44,6 +57,7 @@ const navItems: NavItem[] = [
 
 export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
+    Dashboards: true,
     Contas: true,
   });
 
@@ -54,11 +68,14 @@ export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
   const isActive = (path?: string) => path && currentPath.startsWith(path);
 
   return (
-    <aside className="w-[160px] min-w-[160px] h-screen flex flex-col border-r border-border" style={{ background: 'hsl(var(--sidebar))' }}>
+    <aside className="w-[160px] min-w-[160px] h-screen flex flex-col border-r border-border"
+      style={{ background: "hsl(var(--sidebar))" }}>
       {/* Logo */}
       <div className="flex items-center gap-2 px-4 py-4 border-b border-border">
-        <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: '#C6A34E', color: '#0B0D12' }}>S</div>
-        <span className="font-bold text-sm tracking-wide text-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>SPARTACUS</span>
+        <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
+          style={{ background: "#C6A34E", color: "#0B0D12" }}>S</div>
+        <span className="font-bold text-sm tracking-wide text-foreground"
+          style={{ fontFamily: "Montserrat, sans-serif" }}>SPARTACUS</span>
       </div>
 
       {/* Navigation */}
@@ -72,10 +89,12 @@ export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
                   className="w-full flex items-center justify-between px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <span className="flex items-center gap-2">
-                    <span style={{ color: '#C6A34E' }}>{item.icon}</span>
+                    <span style={{ color: "#C6A34E" }}>{item.icon}</span>
                     {item.label}
                   </span>
-                  {expanded[item.label] ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                  {expanded[item.label]
+                    ? <ChevronDown size={12} />
+                    : <ChevronRight size={12} />}
                 </button>
                 {expanded[item.label] && (
                   <div className="pl-2">
@@ -85,15 +104,16 @@ export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
                         onClick={() => child.path && onNavigate(child.path)}
                         className={`w-full flex items-center gap-2 px-4 py-[6px] text-sm rounded-sm mx-1 transition-colors ${
                           isActive(child.path)
-                            ? 'text-foreground font-medium bg-sidebar-accent'
-                            : 'text-sidebar-foreground hover:text-foreground hover:bg-sidebar-accent/50'
+                            ? "text-foreground font-medium bg-sidebar-accent"
+                            : "text-sidebar-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                         }`}
-                        style={isActive(child.path) ? { color: '#C6A34E' } : {}}
+                        style={isActive(child.path) ? { color: "#C6A34E" } : {}}
                       >
                         <span className="opacity-60">{child.icon}</span>
                         <span className="text-xs">{child.label}</span>
                         {isActive(child.path) && (
-                          <div className="ml-auto w-1 h-4 rounded-full" style={{ background: '#C6A34E' }} />
+                          <div className="ml-auto w-1 h-4 rounded-full"
+                            style={{ background: "#C6A34E" }} />
                         )}
                       </button>
                     ))}
@@ -105,12 +125,14 @@ export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
                 onClick={() => item.path && onNavigate(item.path)}
                 className={`w-full flex items-center gap-2 px-4 py-[7px] text-sm transition-colors ${
                   isActive(item.path)
-                    ? 'text-foreground font-medium'
-                    : 'text-sidebar-foreground hover:text-foreground'
+                    ? "text-foreground font-medium"
+                    : "text-sidebar-foreground hover:text-foreground"
                 }`}
-                style={isActive(item.path) ? { color: '#C6A34E' } : {}}
+                style={isActive(item.path) ? { color: "#C6A34E" } : {}}
               >
-                <span style={{ color: isActive(item.path) ? '#C6A34E' : undefined }}>{item.icon}</span>
+                <span style={{ color: isActive(item.path) ? "#C6A34E" : undefined }}>
+                  {item.icon}
+                </span>
                 <span className="text-xs font-semibold uppercase tracking-wider">{item.label}</span>
               </button>
             )}

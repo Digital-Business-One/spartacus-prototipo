@@ -5,13 +5,16 @@ import Layout from "./components/Layout";
 import AccountsPage from "./pages/AccountsPage";
 import ProfilePage from "./pages/ProfilePage";
 import SegurancaPage from "./pages/SegurancaPage";
+import FrequenciaPage from "./pages/FrequenciaPage";
 
 const queryClient = new QueryClient();
 
 type View =
   | { type: "accounts"; subPath: string }
   | { type: "profile"; id: string }
-  | { type: "seguranca" };
+  | { type: "seguranca" }
+  | { type: "dashboards-frequencia" }
+  | { type: "dashboards-tarefas" };
 
 function App() {
   const [view, setView] = useState<View>({ type: "accounts", subPath: "em-analise" });
@@ -21,7 +24,11 @@ function App() {
     setCurrentPath(path);
     if (path === "/contas/seguranca") {
       setView({ type: "seguranca" });
-    } else {
+    } else if (path === "/dashboards/frequencia") {
+      setView({ type: "dashboards-frequencia" });
+    } else if (path === "/dashboards/tarefas") {
+      setView({ type: "dashboards-tarefas" });
+    } else if (path.startsWith("/contas/")) {
       const sub = path.replace("/contas/", "");
       setView({ type: "accounts", subPath: sub });
     }
@@ -36,7 +43,6 @@ function App() {
     setCurrentPath("/contas/em-analise");
   };
 
-  // Segurança uses overflow-hidden so column navigator fills the screen
   const isSeguranca = view.type === "seguranca";
 
   return (
@@ -45,7 +51,9 @@ function App() {
         <Layout
           currentPath={currentPath}
           onNavigate={navigate}
-          mainClassName={isSeguranca ? "flex-1 overflow-hidden flex flex-col" : "flex-1 overflow-y-auto scrollbar-thin"}
+          mainClassName={isSeguranca
+            ? "flex-1 overflow-hidden flex flex-col"
+            : "flex-1 overflow-y-auto scrollbar-thin"}
         >
           {view.type === "accounts" && (
             <AccountsPage
@@ -62,6 +70,16 @@ function App() {
           )}
           {view.type === "seguranca" && (
             <SegurancaPage />
+          )}
+          {view.type === "dashboards-frequencia" && (
+            <FrequenciaPage />
+          )}
+          {view.type === "dashboards-tarefas" && (
+            <div className="p-8">
+              <h1 className="text-2xl font-bold tracking-wide text-foreground"
+                style={{ fontFamily: "Montserrat, sans-serif" }}>TAREFAS</h1>
+              <p className="text-sm text-muted-foreground mt-1">Em breve</p>
+            </div>
           )}
         </Layout>
       </TooltipProvider>
