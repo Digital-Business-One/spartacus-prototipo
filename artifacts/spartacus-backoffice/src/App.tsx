@@ -6,6 +6,7 @@ import AccountsPage from "./pages/AccountsPage";
 import ProfilePage from "./pages/ProfilePage";
 import SegurancaPage from "./pages/SegurancaPage";
 import FrequenciaPage from "./pages/FrequenciaPage";
+import ConfiguracoesPage from "./pages/ConfiguracoesPage";
 
 const queryClient = new QueryClient();
 
@@ -14,7 +15,8 @@ type View =
   | { type: "profile"; id: string }
   | { type: "seguranca" }
   | { type: "dashboards-frequencia" }
-  | { type: "dashboards-tarefas" };
+  | { type: "dashboards-tarefas" }
+  | { type: "configuracoes" };
 
 function App() {
   const [view, setView] = useState<View>({ type: "accounts", subPath: "onboarding" });
@@ -22,7 +24,9 @@ function App() {
 
   const navigate = (path: string) => {
     setCurrentPath(path);
-    if (path === "/contas/seguranca") {
+    if (path === "/configuracoes") {
+      setView({ type: "configuracoes" });
+    } else if (path === "/contas/seguranca") {
       setView({ type: "seguranca" });
     } else if (path === "/dashboards/frequencia") {
       setView({ type: "dashboards-frequencia" });
@@ -81,6 +85,7 @@ function App() {
               <p className="text-sm text-muted-foreground mt-1">Em breve</p>
             </div>
           )}
+          {view.type === "configuracoes" && <ConfiguracoesPage />}
         </Layout>
       </TooltipProvider>
     </QueryClientProvider>

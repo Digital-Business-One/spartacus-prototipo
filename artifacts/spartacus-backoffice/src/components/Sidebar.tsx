@@ -3,7 +3,7 @@ import {
   UserCheck, GraduationCap, ShieldCheck,
   ChevronDown, ChevronRight, Briefcase,
   LayoutDashboard, CalendarCheck2, ListTodo,
-  Heart, Trash2,
+  Heart, Trash2, Settings,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -141,6 +141,22 @@ export default function Sidebar({ currentPath, onNavigate }: SidebarProps) {
           </div>
         ))}
       </nav>
+
+      {/* Configurações pinned at bottom */}
+      <div className="border-t border-border p-2">
+        <button
+          onClick={() => onNavigate("/configuracoes")}
+          className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition-colors ${
+            isActive("/configuracoes")
+              ? "bg-sidebar-accent font-medium"
+              : "text-sidebar-foreground hover:text-foreground hover:bg-sidebar-accent/50"
+          }`}
+          style={isActive("/configuracoes") ? { color: "#C6A34E" } : {}}>
+          <Settings size={15} style={{ color: isActive("/configuracoes") ? "#C6A34E" : undefined }}
+            className={isActive("/configuracoes") ? "" : "opacity-60"} />
+          <span className="text-xs font-semibold uppercase tracking-wider">Configurações</span>
+        </button>
+      </div>
     </aside>
   );
 }
