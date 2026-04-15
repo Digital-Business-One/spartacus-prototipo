@@ -1,8 +1,9 @@
 import {
   Users, Calendar, ClipboardCheck, BarChart2,
-  UserCheck, UserX, GraduationCap, ShieldCheck,
+  UserCheck, GraduationCap, ShieldCheck,
   ChevronDown, ChevronRight, Briefcase,
   LayoutDashboard, CalendarCheck2, ListTodo,
+  Heart, Trash2,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -31,11 +32,12 @@ const navItems: NavItem[] = [
     label: "Contas",
     icon: <Users size={16} />,
     children: [
-      { label: "Em análise", path: "/contas/em-analise", icon: <UserCheck size={14} /> },
-      { label: "Alunos",     path: "/contas/alunos",     icon: <GraduationCap size={14} /> },
-      { label: "Staff",      path: "/contas/staff",      icon: <Briefcase size={14} /> },
-      { label: "Bloqueados", path: "/contas/bloqueados", icon: <UserX size={14} /> },
-      { label: "Segurança",  path: "/contas/seguranca",  icon: <ShieldCheck size={14} /> },
+      { label: "Onboarding", path: "/contas/onboarding",  icon: <UserCheck size={14} /> },
+      { label: "Alunos",     path: "/contas/alunos",      icon: <GraduationCap size={14} /> },
+      { label: "Staff",      path: "/contas/staff",       icon: <Briefcase size={14} /> },
+      { label: "Apoiadores", path: "/contas/apoiadores",  icon: <Heart size={14} /> },
+      { label: "Segurança",  path: "/contas/seguranca",   icon: <ShieldCheck size={14} /> },
+      { label: "Lixeira",    path: "/contas/lixeira",     icon: <Trash2 size={14} /> },
     ],
   },
   {

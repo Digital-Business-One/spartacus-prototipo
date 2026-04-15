@@ -47,22 +47,25 @@ export default function AccountsPage({ onViewProfile, subPath }: AccountsPagePro
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"nome" | "idade">("nome");
 
-  const title = subPath === "em-analise" ? "EM ANÁLISE" :
-    subPath === "alunos" ? "ALUNOS" :
-    subPath === "staff" ? "STAFF" :
-    subPath === "bloqueados" ? "BLOQUEADOS" :
+  const title = subPath === "onboarding" ? "ONBOARDING" :
+    subPath === "alunos"     ? "ALUNOS" :
+    subPath === "staff"      ? "STAFF" :
+    subPath === "apoiadores" ? "APOIADORES" :
+    subPath === "lixeira"    ? "LIXEIRA" :
     "CONTAS";
 
-  const subtitle = subPath === "em-analise" ? "Contas em processamento" :
-    subPath === "alunos" ? "Listagem de alunos" :
-    subPath === "staff" ? "Professores, instrutores, assistentes e owners" :
-    subPath === "bloqueados" ? "Contas banidas do sistema" :
+  const subtitle = subPath === "onboarding" ? "Contas em processamento" :
+    subPath === "alunos"     ? "Listagem de alunos" :
+    subPath === "staff"      ? "Professores, instrutores, assistentes e owners" :
+    subPath === "apoiadores" ? "Apoiadores e patrocinadores do projeto" :
+    subPath === "lixeira"    ? "Contas removidas ou banidas do sistema" :
     "Listagem de contas";
 
-  const data = subPath === "em-analise" ? CONTAS_EM_ANALISE :
-    subPath === "alunos" ? PERFIS.filter(p => p.roles.includes("aluno")) :
-    subPath === "staff" ? PERFIS.filter(p => p.roles.some(r => ["professor","instrutor"].includes(r))) :
-    subPath === "bloqueados" ? PERFIS.filter(p => p.status === "bloqueado") :
+  const data = subPath === "onboarding" ? CONTAS_EM_ANALISE :
+    subPath === "alunos"     ? PERFIS.filter(p => p.roles.includes("aluno")) :
+    subPath === "staff"      ? PERFIS.filter(p => p.roles.some(r => ["professor","instrutor"].includes(r))) :
+    subPath === "apoiadores" ? PERFIS.filter(p => p.roles.includes("apoiador")) :
+    subPath === "lixeira"    ? PERFIS.filter(p => p.status === "bloqueado") :
     CONTAS_EM_ANALISE;
 
   return (
@@ -74,7 +77,7 @@ export default function AccountsPage({ onViewProfile, subPath }: AccountsPagePro
       </div>
 
       {/* Tabs */}
-      {subPath === "em-analise" && (
+      {subPath === "onboarding" && (
         <div className="flex gap-0 mb-5 border-b border-border">
           <button
             onClick={() => setActiveTab("pendente")}

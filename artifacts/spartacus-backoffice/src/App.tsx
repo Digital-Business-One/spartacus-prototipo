@@ -17,8 +17,8 @@ type View =
   | { type: "dashboards-tarefas" };
 
 function App() {
-  const [view, setView] = useState<View>({ type: "accounts", subPath: "em-analise" });
-  const [currentPath, setCurrentPath] = useState("/contas/em-analise");
+  const [view, setView] = useState<View>({ type: "accounts", subPath: "onboarding" });
+  const [currentPath, setCurrentPath] = useState("/contas/onboarding");
 
   const navigate = (path: string) => {
     setCurrentPath(path);
@@ -39,8 +39,8 @@ function App() {
   };
 
   const goBack = () => {
-    setView({ type: "accounts", subPath: "em-analise" });
-    setCurrentPath("/contas/em-analise");
+    setView({ type: "accounts", subPath: "onboarding" });
+    setCurrentPath("/contas/onboarding");
   };
 
   const isSeguranca = view.type === "seguranca";
