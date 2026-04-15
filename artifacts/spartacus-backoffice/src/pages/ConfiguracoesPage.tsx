@@ -690,11 +690,178 @@ function TurmasTab() {
 }
 
 // ── Tab: Doações ──────────────────────────────────────────────────────────────
+interface DoacaoItem {
+  id: string;
+  ativo: boolean;
+  codigo: string;
+  descricao: string;
+}
+
+const ITENS_INICIAIS: DoacaoItem[] = [
+  { id: "1", ativo: true, codigo: "food_1kg",  descricao: "1 KG de alimento não perecível" },
+  { id: "2", ativo: true, codigo: "cookies",   descricao: "1 pacote de bolacha" },
+  { id: "3", ativo: true, codigo: "coffee",    descricao: "1 pacote de café" },
+  { id: "4", ativo: true, codigo: "juice",     descricao: "1 pacote de suco" },
+  { id: "5", ativo: true, codigo: "other",     descricao: "Outra forma de apoio" },
+];
+
 function DoacoesTab() {
+  const [itens, setItens] = useState<DoacaoItem[]>(ITENS_INICIAIS);
+  const [mensagem, setMensagem] = useState(
+    "Muito obrigado pelo seu apoio! Lembre-se de levar a sua doação no próximo treino. Oss!"
+  );
+  const [saved, setSaved] = useState(false);
+
+  const update = (id: string, field: keyof DoacaoItem, value: string | boolean) =>
+    setItens(prev => prev.map(it => it.id === id ? { ...it, [field]: value } : it));
+
+  const remove = (id: string) => setItens(prev => prev.filter(it => it.id !== id));
+
+  const addItem = () =>
+    setItens(prev => [...prev, {
+      id: Date.now().toString(), ativo: true, codigo: "", descricao: ""
+    }]);
+
+  const salvar = () => {
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2200);
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      <Banknote size={40} className="text-muted-foreground opacity-20 mb-4" />
-      <p className="text-sm text-muted-foreground">Configurações de doações em breve</p>
+    <div className="space-y-8 max-w-3xl">
+      {/* Itens de doação */}
+      <div>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">
+          Itens de Doação
+        </h2>
+        <p className="text-xs text-muted-foreground mb-5"
+          style={{ color: "rgba(255,255,255,0.35)" }}>
+          Configure os itens disponíveis para doação mensal no aplicativo.
+          Desative itens para ocultá-los sem excluir.
+        </p>
+
+        {/* Header row */}
+        <div className="grid gap-x-3 mb-2 px-1"
+          style={{ gridTemplateColumns: "32px 1fr 2fr 32px" }}>
+          <span className="text-[10px] font-bold uppercase tracking-widest"
+            style={{ color: "rgba(255,255,255,0.3)" }}>Ativo</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest"
+            style={{ color: "rgba(255,255,255,0.3)" }}>Código</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest"
+            style={{ color: "rgba(255,255,255,0.3)" }}>Descrição exibida no app</span>
+          <span />
+        </div>
+
+        {/* Items */}
+        <div className="space-y-2">
+          {itens.map((item) => (
+            <div key={item.id}
+              className="grid gap-x-3 items-center group rounded-xl px-3 py-2.5 transition-colors"
+              style={{
+                gridTemplateColumns: "32px 1fr 2fr 32px",
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.07)",
+              }}>
+              {/* Toggle */}
+              <button
+                onClick={() => update(item.id, "ativo", !item.ativo)}
+                className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-all"
+                style={{
+                  background: item.ativo ? "#C6A34E" : "rgba(255,255,255,0.08)",
+                  border: item.ativo ? "none" : "1px solid rgba(255,255,255,0.15)",
+                }}>
+                {item.ativo && <Check size={11} color="#0B0D12" strokeWidth={3} />}
+              </button>
+
+              {/* Código */}
+              <input
+                value={item.codigo}
+                onChange={e => update(item.id, "codigo", e.target.value)}
+                placeholder="codigo"
+                className="bg-transparent text-sm text-foreground outline-none w-full font-mono"
+                style={{
+                  opacity: item.ativo ? 1 : 0.4,
+                  borderBottom: "1px solid rgba(255,255,255,0.08)",
+                  paddingBottom: 2,
+                }}
+              />
+
+              {/* Descrição */}
+              <input
+                value={item.descricao}
+                onChange={e => update(item.id, "descricao", e.target.value)}
+                placeholder="Descrição exibida no app"
+                className="bg-transparent text-sm text-foreground outline-none w-full"
+                style={{
+                  opacity: item.ativo ? 1 : 0.4,
+                  borderBottom: "1px solid rgba(255,255,255,0.08)",
+                  paddingBottom: 2,
+                }}
+              />
+
+              {/* Remove */}
+              <button
+                onClick={() => remove(item.id)}
+                className="w-6 h-6 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-auto"
+                style={{ background: "rgba(239,68,68,0.15)", color: "#ef4444" }}>
+                <X size={12} strokeWidth={2.5} />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Add item */}
+        <button
+          onClick={addItem}
+          className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm transition-colors"
+          style={{
+            border: "1px dashed rgba(255,255,255,0.12)",
+            color: "rgba(255,255,255,0.35)",
+          }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "#C6A34E";
+            (e.currentTarget as HTMLButtonElement).style.color = "#C6A34E";
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.12)";
+            (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.35)";
+          }}>
+          <Plus size={14} />
+          Adicionar item
+        </button>
+      </div>
+
+      {/* Mensagem de agradecimento */}
+      <div>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">
+          Mensagem de Agradecimento
+        </h2>
+        <p className="text-xs mb-4" style={{ color: "rgba(255,255,255,0.35)" }}>
+          Exibida na tela de sucesso do app após o registro da doação.
+        </p>
+        <textarea
+          rows={4}
+          value={mensagem}
+          onChange={e => setMensagem(e.target.value)}
+          className="w-full rounded-xl px-4 py-3 text-sm text-foreground resize-none outline-none transition-colors"
+          style={{
+            background: "rgba(255,255,255,0.03)",
+            border: "1px solid rgba(255,255,255,0.07)",
+          }}
+          onFocus={e => (e.target.style.borderColor = "#C6A34E")}
+          onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.07)")}
+        />
+      </div>
+
+      {/* Save */}
+      <div>
+        <button
+          onClick={salvar}
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all"
+          style={{ background: "#C6A34E", color: "#0B0D12" }}>
+          {saved ? <><Check size={14} strokeWidth={2.5} /> Salvo!</> : "Salvar configurações"}
+        </button>
+      </div>
     </div>
   );
 }
