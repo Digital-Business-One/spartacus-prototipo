@@ -2,8 +2,9 @@ import { useState } from "react";
 import {
   Building2, GraduationCap, Users, Banknote,
   Pencil, Plus, Trash2, X, Check, ChevronRight,
-  Clock, MapPin, User, Calendar,
+  Clock, MapPin, User, Calendar, ChevronDown,
 } from "lucide-react";
+import { PERFIS } from "../data/mockData";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface FaixaEtaria {
@@ -600,11 +601,19 @@ function TurmasTab() {
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1 mb-2">
                       <User size={11} /> Professor <span className="normal-case font-normal">(opcional)</span>
                     </label>
-                    <input
-                      placeholder="Nome do professor"
-                      value={wiz.professor}
-                      onChange={e => setWiz(w => ({ ...w, professor: e.target.value }))}
-                      className="w-full px-4 py-3 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors" />
+                    <div className="relative">
+                      <select
+                        value={wiz.professor}
+                        onChange={e => setWiz(w => ({ ...w, professor: e.target.value }))}
+                        className="w-full appearance-none px-4 py-3 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none transition-colors pr-10"
+                        style={{ colorScheme: "dark" }}>
+                        <option value="">— Selecionar professor —</option>
+                        {PERFIS.filter(p => p.roles.includes("professor")).map(p => (
+                          <option key={p.id} value={p.nome}>{p.nome}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    </div>
                   </div>
                   <div>
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1 mb-2">
