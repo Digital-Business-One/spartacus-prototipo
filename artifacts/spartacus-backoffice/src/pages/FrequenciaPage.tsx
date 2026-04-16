@@ -1,7 +1,7 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import {
-  Search, CheckCircle2, Clock, UserX, Filter,
-  ChevronRight, Check, Users, ChevronLeft,
+  Search, CheckCircle2, Clock, UserX,
+  ChevronRight, Check, Users, ChevronDown,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -263,88 +263,6 @@ function OccupancyBar({ used, total, cor }: { used: number; total: number; cor: 
   );
 }
 
-function TurmaCard({
-  turma,
-  selected,
-  onClick,
-}: {
-  turma: Turma;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="relative flex-shrink-0 rounded-2xl p-4 text-left transition-all duration-200 focus:outline-none"
-      style={{
-        width: 196,
-        background: selected
-          ? `linear-gradient(145deg, ${turma.cor}18, ${turma.cor}08)`
-          : "rgba(255,255,255,0.03)",
-        border: selected
-          ? `1.5px solid ${turma.cor}80`
-          : "1.5px solid rgba(255,255,255,0.07)",
-        boxShadow: selected
-          ? `0 0 0 1px ${turma.cor}30, 0 8px 24px ${turma.cor}10`
-          : "none",
-        transform: selected ? "translateY(-1px)" : "none",
-      }}>
-
-      {/* Selected indicator dot */}
-      {selected && (
-        <div className="absolute top-3 right-3 w-2 h-2 rounded-full"
-          style={{ background: turma.cor, boxShadow: `0 0 6px ${turma.cor}` }} />
-      )}
-
-      {/* Modality pill */}
-      <div className="flex items-center gap-1.5 mb-3">
-        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: turma.cor }} />
-        <span className="text-[10px] font-bold uppercase tracking-widest"
-          style={{ color: turma.cor }}>
-          {turma.modalidade}
-        </span>
-      </div>
-
-      {/* Time — hero element */}
-      <div className="mb-1">
-        <span className="text-xl font-bold tabular-nums text-foreground"
-          style={{ fontFamily: "Montserrat, sans-serif", letterSpacing: "-0.02em" }}>
-          {turma.horarioInicio}
-        </span>
-        <span className="text-sm text-muted-foreground mx-1">–</span>
-        <span className="text-xl font-bold tabular-nums"
-          style={{ color: "rgba(255,255,255,0.55)", fontFamily: "Montserrat, sans-serif" }}>
-          {turma.horarioFim}
-        </span>
-      </div>
-
-      {/* Days + level */}
-      <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-        {turma.dias.map(d => (
-          <span key={d} className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md"
-            style={{
-              background: selected ? `${turma.cor}20` : "rgba(255,255,255,0.06)",
-              color: selected ? turma.cor : "rgba(255,255,255,0.55)",
-            }}>
-            {d}
-          </span>
-        ))}
-        {turma.nivel && (
-          <span className="text-[10px] text-muted-foreground">· {turma.nivel}</span>
-        )}
-      </div>
-
-      {/* Descricao */}
-      <p className="text-xs text-muted-foreground truncate mb-1">{turma.descricao}</p>
-
-      {/* Professor + occupancy */}
-      <div className="text-[10px] text-muted-foreground truncate">
-        Prof. {turma.professor.split(" ")[0]} {turma.professor.split(" ")[1] ?? ""}
-      </div>
-      <OccupancyBar used={turma.vagasOcupadas} total={turma.vagasTotais} cor={turma.cor} />
-    </button>
-  );
-}
 
 function PresencaAction({
   status,
@@ -384,24 +302,24 @@ function PresencaAction({
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function FrequenciaPage() {
   const [selectedTurmaId, setSelectedTurmaId] = useState<string>("t1");
-  const [modalidadeFilter, setModalidadeFilter] = useState("Todas");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"todos" | "pendentes" | "confirmados">("todos");
   const [presencas, setPresencas] = useState<Record<string, PresencaStatus>>({});
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const selectedTurma = TURMAS.find(t => t.id === selectedTurmaId) ?? TURMAS[0];
 
-  const filteredTurmas = useMemo(() =>
-    modalidadeFilter === "Todas"
-      ? TURMAS
-      : TURMAS.filter(t => t.modalidade === modalidadeFilter),
-    [modalidadeFilter]
-  );
-
-  const scrollBy = (dir: -1 | 1) => {
-    scrollRef.current?.scrollBy({ left: dir * 210, behavior: "smooth" });
-  };
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
 
   const getStatus = (id: string, original: PresencaStatus): PresencaStatus =>
     presencas[id] ?? original;
@@ -464,90 +382,127 @@ export default function FrequenciaPage() {
         </div>
       </div>
 
-      {/* ── Turma selector ─────────────────────────────────────────────────── */}
-      <div className="mb-7 rounded-2xl border border-border p-5"
-        style={{ background: "rgba(255,255,255,0.02)" }}>
+      {/* ── Turma selector (compact dropdown) ─────────────────────────────── */}
+      <div ref={dropdownRef} className="relative mb-4">
+        {/* Trigger */}
+        <button
+          onClick={() => setDropdownOpen(o => !o)}
+          className="w-full flex items-center gap-4 px-4 rounded-xl border border-border transition-all group"
+          style={{
+            height: 72,
+            background: dropdownOpen
+              ? `linear-gradient(135deg, ${selectedTurma.cor}12, rgba(255,255,255,0.03))`
+              : "rgba(255,255,255,0.03)",
+            borderColor: dropdownOpen ? `${selectedTurma.cor}60` : undefined,
+          }}>
+          {/* Color accent */}
+          <div className="w-1 self-stretch my-3 rounded-full flex-shrink-0 transition-all"
+            style={{ background: selectedTurma.cor }} />
 
-        {/* Top row: label + modality filter chips */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Users size={14} style={{ color: "#C6A34E" }} />
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              Selecionar turma
+          {/* Left: modality + name */}
+          <div className="flex flex-col items-start min-w-0 flex-shrink-0">
+            <span className="text-[10px] font-bold uppercase tracking-widest mb-0.5"
+              style={{ color: selectedTurma.cor }}>
+              {selectedTurma.modalidade}
+            </span>
+            <span className="text-sm font-bold text-foreground leading-tight truncate"
+              style={{ fontFamily: "Montserrat, sans-serif" }}>
+              {selectedTurma.descricao}
             </span>
           </div>
 
-          {/* Modality filter */}
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-            {MODALIDADES.map(m => {
-              const cor = TURMAS.find(t => t.modalidade === m)?.cor;
-              const active = modalidadeFilter === m;
+          {/* Separator */}
+          <div className="w-px self-stretch my-4 flex-shrink-0"
+            style={{ background: "rgba(255,255,255,0.08)" }} />
+
+          {/* Center: schedule + professor */}
+          <div className="flex-1 min-w-0 text-left">
+            <p className="text-xs font-semibold text-foreground">
+              {selectedTurma.dias.join(" / ")}
+              <span className="text-muted-foreground font-normal mx-1">·</span>
+              {selectedTurma.horarioInicio}–{selectedTurma.horarioFim}
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+              Prof. {selectedTurma.professor}
+            </p>
+          </div>
+
+          {/* Right: occupancy + chevron */}
+          <div className="flex items-center gap-4 flex-shrink-0">
+            <div className="text-right">
+              <p className="text-base font-bold text-foreground tabular-nums"
+                style={{ fontFamily: "Montserrat, sans-serif" }}>
+                {selectedTurma.vagasOcupadas}
+                <span className="text-xs text-muted-foreground font-normal">/{selectedTurma.vagasTotais}</span>
+              </p>
+              <p className="text-[10px] text-muted-foreground">matriculados</p>
+            </div>
+            <div className="w-px h-8 flex-shrink-0"
+              style={{ background: "rgba(255,255,255,0.08)" }} />
+            <div className="flex items-center gap-1 text-muted-foreground">
+              <Users size={13} />
+              <ChevronDown size={14}
+                className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
+            </div>
+          </div>
+        </button>
+
+        {/* Dropdown panel */}
+        {dropdownOpen && (
+          <div
+            className="absolute top-full left-0 right-0 mt-1.5 z-30 rounded-2xl border border-border overflow-hidden"
+            style={{ background: "#0e1017", boxShadow: "0 16px 48px rgba(0,0,0,0.6)" }}>
+            {TURMAS.map((t, i) => {
+              const isSelected = t.id === selectedTurmaId;
+              const pct = Math.round((t.vagasOcupadas / t.vagasTotais) * 100);
               return (
-                <button key={m}
-                  onClick={() => setModalidadeFilter(m)}
-                  className="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
-                  style={active
-                    ? { background: cor ? `${cor}22` : "rgba(198,163,78,0.15)", color: cor ?? "#C6A34E", border: `1px solid ${cor ?? "#C6A34E"}50` }
-                    : { background: "rgba(255,255,255,0.04)", color: "rgba(255,255,255,0.4)", border: "1px solid rgba(255,255,255,0.07)" }}>
-                  {m}
+                <button
+                  key={t.id}
+                  onClick={() => { setSelectedTurmaId(t.id); setDropdownOpen(false); }}
+                  className="w-full flex items-center gap-4 px-4 py-3.5 text-left transition-colors"
+                  style={{
+                    background: isSelected ? `${t.cor}12` : undefined,
+                    borderTop: i > 0 ? "1px solid rgba(255,255,255,0.05)" : undefined,
+                  }}
+                  onMouseEnter={e => { if (!isSelected) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.04)"; }}
+                  onMouseLeave={e => { if (!isSelected) (e.currentTarget as HTMLElement).style.background = ""; }}>
+
+                  {/* Dot */}
+                  <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: t.cor }} />
+
+                  {/* Name + meta */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-widest"
+                        style={{ color: t.cor }}>{t.modalidade}</span>
+                      <span className="text-sm font-semibold text-foreground">{t.descricao}</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      {t.dias.join(" / ")} · {t.horarioInicio}–{t.horarioFim} · Prof. {t.professor}
+                    </p>
+                  </div>
+
+                  {/* Occupancy mini-bar */}
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="w-20 h-1 rounded-full overflow-hidden"
+                      style={{ background: "rgba(255,255,255,0.08)" }}>
+                      <div className="h-full rounded-full"
+                        style={{ width: `${pct}%`, background: pct >= 85 ? "#ef4444" : t.cor }} />
+                    </div>
+                    <span className="text-[11px] tabular-nums text-muted-foreground w-10 text-right">
+                      {t.vagasOcupadas}/{t.vagasTotais}
+                    </span>
+                  </div>
+
+                  {/* Check */}
+                  {isSelected && (
+                    <Check size={14} className="flex-shrink-0" style={{ color: "#C6A34E" }} />
+                  )}
                 </button>
               );
             })}
           </div>
-        </div>
-
-        {/* Cards row with scroll arrows */}
-        <div className="relative">
-          {/* Left arrow */}
-          <button onClick={() => scrollBy(-1)}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 w-7 h-7 rounded-full border border-border flex items-center justify-center transition-all hover:bg-card"
-            style={{ background: "rgba(11,13,18,0.9)" }}>
-            <ChevronLeft size={14} className="text-muted-foreground" />
-          </button>
-
-          {/* Scrollable area */}
-          <div ref={scrollRef}
-            className="flex gap-3 overflow-x-auto pb-1 px-1"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-            {filteredTurmas.map(t => (
-              <TurmaCard key={t.id} turma={t}
-                selected={selectedTurmaId === t.id}
-                onClick={() => setSelectedTurmaId(t.id)} />
-            ))}
-          </div>
-
-          {/* Right arrow */}
-          <button onClick={() => scrollBy(1)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 w-7 h-7 rounded-full border border-border flex items-center justify-center transition-all hover:bg-card"
-            style={{ background: "rgba(11,13,18,0.9)" }}>
-            <ChevronRight size={14} className="text-muted-foreground" />
-          </button>
-        </div>
-
-        {/* Selected turma summary bar */}
-        <div className="mt-4 pt-3.5 border-t flex items-center justify-between"
-          style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-8 rounded-full" style={{ background: selectedTurma.cor }} />
-            <div>
-              <p className="text-sm font-bold text-foreground">
-                {selectedTurma.modalidade} · {selectedTurma.descricao}
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {selectedTurma.dias.join(" / ")} · {selectedTurma.horarioInicio}–{selectedTurma.horarioFim} · Prof. {selectedTurma.professor}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <div className="text-right">
-              <p className="text-lg font-bold text-foreground" style={{ fontFamily: "Montserrat, sans-serif" }}>
-                {selectedTurma.vagasOcupadas}
-                <span className="text-xs text-muted-foreground font-normal">/{selectedTurma.vagasTotais}</span>
-              </p>
-              <p>alunos matriculados</p>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ── KPI strip ──────────────────────────────────────────────────────── */}
