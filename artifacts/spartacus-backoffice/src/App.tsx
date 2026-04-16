@@ -48,6 +48,7 @@ function App() {
   };
 
   const isSeguranca = view.type === "seguranca";
+  const isFullHeight = isSeguranca || view.type === "dashboards-frequencia";
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -55,7 +56,7 @@ function App() {
         <Layout
           currentPath={currentPath}
           onNavigate={navigate}
-          mainClassName={isSeguranca
+          mainClassName={isFullHeight
             ? "flex-1 overflow-hidden flex flex-col"
             : "flex-1 overflow-y-auto scrollbar-thin"}
         >
