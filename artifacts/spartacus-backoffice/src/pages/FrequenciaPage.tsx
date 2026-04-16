@@ -89,34 +89,32 @@ function initPresencas(): Record<string, PresencaStatus> {
   return map;
 }
 
-interface ColGroup {
-  groupKey: string;
-  responsavel: AttendeeUser | null;
-  responsavelNome: string;
-  deps: AttendeeDep[];
+interface FlatCard {
+  id: string;
+  nome: string;
+  iniciais: string;
+  idade: number;
+  faixaEtaria: string;
+  roles?: string[];
+  responsavelNome?: string;
 }
 
 function buildColumn(
   colStatus: PresencaStatus,
   presencas: Record<string, PresencaStatus>
-): ColGroup[] {
-  const groups: ColGroup[] = [];
+): FlatCard[] {
+  const cards: FlatCard[] = [];
   for (const user of MOCK_ATTENDEES) {
-    const userStatus: PresencaStatus | null =
-      user.presenca !== undefined ? (presencas[user.id] ?? user.presenca) : null;
-    const userInCol = userStatus === colStatus;
-    const depsInCol = user.dependentes?.filter(
-      d => (presencas[d.id] ?? d.presenca) === colStatus
-    ) ?? [];
-    if (!userInCol && depsInCol.length === 0) continue;
-    groups.push({
-      groupKey: user.id,
-      responsavel: userInCol ? user : null,
-      responsavelNome: user.nome,
-      deps: depsInCol,
+    if (user.presenca !== undefined && (presencas[user.id] ?? user.presenca) === colStatus) {
+      cards.push({ id: user.id, nome: user.nome, iniciais: user.iniciais, idade: user.idade, faixaEtaria: user.faixaEtaria, roles: user.roles });
+    }
+    user.dependentes?.forEach(dep => {
+      if ((presencas[dep.id] ?? dep.presenca) === colStatus) {
+        cards.push({ id: dep.id, nome: dep.nome, iniciais: dep.iniciais, idade: dep.idade, faixaEtaria: dep.faixaEtaria, responsavelNome: user.nome });
+      }
     });
   }
-  return groups;
+  return cards;
 }
 
 // ── Avatar ────────────────────────────────────────────────────────────────────
@@ -136,65 +134,41 @@ function Av({ initials, size = 32 }: { initials: string; size?: number }) {
 
 // ── Person card ───────────────────────────────────────────────────────────────
 interface PersonCardProps {
-  id: string;
-  nome: string;
-  iniciais: string;
-  idade: number;
-  faixaEtaria: string;
-  roles?: string[];
-  isResponsavel?: boolean;      // has dependentes
-  isDependente?: boolean;       // is a child
-  responsavelNome?: string;     // set when isDependente and resp not in same col
+  card: FlatCard;
   col: PresencaStatus;
-  onRegistrar?: () => void;     // ausente → confirmado
-  onConfirmar?: () => void;     // checkin → confirmado
-  onRejeitar?: () => void;      // checkin → pendente
+  onRegistrar: () => void;
+  onConfirmar: () => void;
+  onRejeitar: () => void;
 }
 
-function PersonCard({
-  nome, iniciais, idade, faixaEtaria, roles,
-  isResponsavel, isDependente, responsavelNome,
-  col,
-  onRegistrar, onConfirmar, onRejeitar,
-}: PersonCardProps) {
-  const isProf = roles?.includes("professor");
+function PersonCard({ card, col, onRegistrar, onConfirmar, onRejeitar }: PersonCardProps) {
+  const isProf = card.roles?.includes("professor");
 
   return (
-    <div
-      className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all"
-      style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.06)",
-      }}>
-      {/* Avatar */}
-      <Av initials={iniciais} size={32} />
+    <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
+      style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <Av initials={card.iniciais} size={32} />
 
-      {/* Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <p className="text-sm font-semibold text-foreground truncate leading-tight">{nome}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm font-semibold text-foreground truncate leading-tight">{card.nome}</p>
           {isProf && (
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
+            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
               style={{ background: "rgba(198,163,78,0.15)", color: "#C6A34E" }}>Prof</span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-          <span className="text-[11px] text-muted-foreground">{idade} anos</span>
-          <span className="text-muted-foreground opacity-40">·</span>
-          <span className="text-[11px] text-muted-foreground">{faixaEtaria}</span>
-          {isDependente && responsavelNome && (
-            <>
-              <span className="text-muted-foreground opacity-40">·</span>
-              <span className="text-[10px] text-muted-foreground opacity-60 truncate">
-                dep. de {responsavelNome.split(" ")[0]}
-              </span>
-            </>
-          )}
+        <div className="flex items-center gap-1 mt-0.5">
+          <span className="text-[11px] text-muted-foreground">{card.idade} anos · {card.faixaEtaria}</span>
         </div>
+        {card.responsavelNome && (
+          <p className="text-[11px] font-normal mt-0.5 truncate"
+            style={{ color: "rgba(255,255,255,0.35)" }}>
+            resp. {card.responsavelNome}
+          </p>
+        )}
       </div>
 
-      {/* Actions */}
-      {col === "pendente" && onRegistrar && (
+      {col === "pendente" && (
         <button onClick={onRegistrar}
           className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg shrink-0 transition-all hover:scale-105 active:scale-95"
           style={{ background: "#C6A34E", color: "#0B0D12" }}>
@@ -216,10 +190,7 @@ function PersonCard({
         </div>
       )}
       {col === "confirmado" && (
-        <span className="flex items-center gap-1 text-[11px] font-semibold shrink-0"
-          style={{ color: "#22c55e" }}>
-          <Check size={12} strokeWidth={2.5} />
-        </span>
+        <Check size={14} strokeWidth={2.5} className="shrink-0" style={{ color: "#22c55e" }} />
       )}
     </div>
   );
@@ -234,16 +205,12 @@ const COL_META: Record<PresencaStatus, { label: string; icon: React.ReactNode; c
 
 interface KanbanColProps {
   status: PresencaStatus;
-  groups: ColGroup[];
-  presencas: Record<string, PresencaStatus>;
+  cards: FlatCard[];
   onAction: (id: string, next: PresencaStatus) => void;
 }
 
-function KanbanCol({ status, groups, onAction }: KanbanColProps) {
+function KanbanCol({ status, cards, onAction }: KanbanColProps) {
   const meta = COL_META[status];
-  const totalCards = groups.reduce(
-    (acc, g) => acc + (g.responsavel ? 1 : 0) + g.deps.length, 0
-  );
 
   return (
     <div className="flex flex-col min-w-0 flex-1 rounded-2xl overflow-hidden"
@@ -256,72 +223,28 @@ function KanbanCol({ status, groups, onAction }: KanbanColProps) {
           style={{ color: meta.color }}>{meta.label}</span>
         <span className="text-xs font-bold tabular-nums px-2 py-0.5 rounded-full"
           style={{ background: `${meta.color}20`, color: meta.color }}>
-          {totalCards}
+          {cards.length}
         </span>
       </div>
 
       {/* Cards */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2 scrollbar-thin"
         style={{ maxHeight: "calc(100vh - 310px)", minHeight: 120 }}>
-        {groups.length === 0 && (
+        {cards.length === 0 && (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <span style={{ color: meta.color, opacity: 0.3 }}>{meta.icon}</span>
             <p className="text-xs text-muted-foreground mt-2 opacity-40">Nenhum aluno</p>
           </div>
         )}
-
-        {groups.map(group => (
-          <div key={group.groupKey} className="space-y-1">
-            {/* Responsible card (if in this column) */}
-            {group.responsavel && (
-              <PersonCard
-                id={group.responsavel.id}
-                nome={group.responsavel.nome}
-                iniciais={group.responsavel.iniciais}
-                idade={group.responsavel.idade}
-                faixaEtaria={group.responsavel.faixaEtaria}
-                roles={group.responsavel.roles}
-                isResponsavel={!!group.responsavel.dependentes?.length}
-                isDependente={false}
-                col={status}
-                onRegistrar={() => onAction(group.responsavel!.id, "confirmado")}
-                onConfirmar={() => onAction(group.responsavel!.id, "confirmado")}
-                onRejeitar={() => onAction(group.responsavel!.id, "pendente")}
-              />
-            )}
-
-            {/* Dependent cards */}
-            {group.deps.map((dep, i) => (
-              <div key={dep.id} className="flex gap-2">
-                {/* Hierarchy connector */}
-                <div className="flex flex-col items-center shrink-0" style={{ width: 16, paddingLeft: 6 }}>
-                  <div className="flex-1 w-px" style={{
-                    background: i === group.deps.length - 1
-                      ? "linear-gradient(to bottom, rgba(255,255,255,0.1), transparent)"
-                      : "rgba(255,255,255,0.1)",
-                    minHeight: 8,
-                  }} />
-                  <div className="w-2 h-px" style={{ background: "rgba(255,255,255,0.1)" }} />
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <PersonCard
-                    id={dep.id}
-                    nome={dep.nome}
-                    iniciais={dep.iniciais}
-                    idade={dep.idade}
-                    faixaEtaria={dep.faixaEtaria}
-                    isDependente={true}
-                    responsavelNome={!group.responsavel ? group.responsavelNome : undefined}
-                    col={status}
-                    onRegistrar={() => onAction(dep.id, "confirmado")}
-                    onConfirmar={() => onAction(dep.id, "confirmado")}
-                    onRejeitar={() => onAction(dep.id, "pendente")}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+        {cards.map(card => (
+          <PersonCard
+            key={card.id}
+            card={card}
+            col={status}
+            onRegistrar={() => onAction(card.id, "confirmado")}
+            onConfirmar={() => onAction(card.id, "confirmado")}
+            onRejeitar={() => onAction(card.id, "pendente")}
+          />
         ))}
       </div>
     </div>
@@ -355,9 +278,6 @@ export default function FrequenciaPage() {
   const colAusente    = useMemo(() => buildColumn("pendente",   presencas), [presencas]);
   const colCheckin    = useMemo(() => buildColumn("registrado", presencas), [presencas]);
   const colConfirmado = useMemo(() => buildColumn("confirmado", presencas), [presencas]);
-
-  const totalCards = (groups: ColGroup[]) =>
-    groups.reduce((acc, g) => acc + (g.responsavel ? 1 : 0) + g.deps.length, 0);
 
   return (
     <div className="flex flex-col h-full p-8 gap-5 overflow-hidden">
@@ -459,9 +379,9 @@ export default function FrequenciaPage() {
 
       {/* ── Kanban board ───────────────────────────────────────────────────── */}
       <div className="flex gap-4 flex-1 min-h-0">
-        <KanbanCol status="pendente"   groups={colAusente}    presencas={presencas} onAction={handleAction} />
-        <KanbanCol status="registrado" groups={colCheckin}    presencas={presencas} onAction={handleAction} />
-        <KanbanCol status="confirmado" groups={colConfirmado} presencas={presencas} onAction={handleAction} />
+        <KanbanCol status="pendente"   cards={colAusente}    onAction={handleAction} />
+        <KanbanCol status="registrado" cards={colCheckin}    onAction={handleAction} />
+        <KanbanCol status="confirmado" cards={colConfirmado} onAction={handleAction} />
       </div>
     </div>
   );
