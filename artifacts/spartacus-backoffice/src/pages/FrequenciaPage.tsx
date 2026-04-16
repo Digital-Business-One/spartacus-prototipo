@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import {
-  Search, CheckCircle2, Clock, UserX,
+  Search, CheckCircle2, Clock, UserX, Filter,
   ChevronRight, Check, Users, ChevronDown,
 } from "lucide-react";
 
